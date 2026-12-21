@@ -232,8 +232,16 @@ function isOpen_(s) {
   return 'open';
 }
 
+/** 체크박스 때문에 getLastRow가 시트 끝을 가리키므로, 접수번호(A열) 기준 마지막 행을 구함 */
+function lastDataRow_(sh) {
+  var n = sh.getMaxRows();
+  var a = sh.getRange(1, 1, n, 1).getValues();
+  for (var i = n - 1; i >= 0; i--) if (String(a[i][0]).trim() !== '') return i + 1;
+  return 1;
+}
+
 function counts_(sh) {
-  var last = sh.getLastRow();
+  var last = lastDataRow_(sh);
   var out = { confirmed: 0, waiting: 0, rows: [] };
   if (last < 2) return out;
   var v = sh.getRange(2, 1, last - 1, 7).getValues();
@@ -322,8 +330,10 @@ function doPost(e) {
       row = row.concat(['동의', false, false, '', '', '', '', '', '', '', '']);
       var sv = (d.survey && d.survey[c.code]) || {};
       for (var qi = 1; qi <= SURVEY_HEADERS[c.code].length; qi++) row.push(String(sv['q' + qi] || '').slice(0, 300));
-      sh.appendRow(row);
-      toNotify.push({ sheet: sh, row: sh.getLastRow(), code: c.code, status: status });
+      var newRow = lastDataRow_(sh) + 1;
+      if (newRow > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 50);
+      sh.getRange(newRow, 1, 1, row.length).setValues([row]);
+      toNotify.push({ sheet: sh, row: newRow, code: c.code, status: status });
       results.push({ code: c.code, label: c.label, status: status, wait: wait, receipt: receipt, fee: fee });
     });
   } catch (ex) {
@@ -394,7 +404,7 @@ function resendApply() {
   var targets = [];
   COURSES.forEach(function (c) {
     var sh = ss.getSheetByName(c.sheet);
-    var last = sh.getLastRow();
+    var last = lastDataRow_(sh);
     if (last < 2) return;
     var st = sh.getRange(2, 3, last - 1, 1).getValues();
     st.forEach(function (s, i) {
@@ -625,7 +635,7 @@ function makeMissingCerts() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var targets = [];
   COURSES.forEach(function (c) {
-    var sh = ss.getSheetByName(c.sheet), last = sh.getLastRow();
+    var sh = ss.getSheetByName(c.sheet), last = lastDataRow_(sh);
     if (last < 2) return;
     var done = sh.getRange(2, colOf_(c.code, '수료'), last - 1, 1).getValues();
     done.forEach(function (r, i) { if (r[0] === true) targets.push({ sheet: sh, row: i + 2, code: c.code }); });
@@ -643,7 +653,7 @@ function sendCertMails() {
   var aliases = GmailApp.getAliases();
   var list = [];
   COURSES.forEach(function (c) {
-    var sh = ss.getSheetByName(c.sheet), last = sh.getLastRow();
+    var sh = ss.getSheetByName(c.sheet), last = lastDataRow_(sh);
     if (last < 2) return;
     var h = headersFor(c.code);
     sh.getRange(2, 1, last - 1, h.length).getValues().forEach(function (v, i) {
