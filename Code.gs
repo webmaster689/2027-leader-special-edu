@@ -2,7 +2,8 @@
  * 2027 부산 사회복지사 역량강화교육 「AI시대 우리 기관은 어디로 가야할까?」 신청 접수
  * - 웹 신청서(GitHub Pages)에서 보낸 신청을 과정별 시트 3개에 나눠 저장
  * - 정원이 차면 대기자로 접수하고 대기 순번을 돌려줌
- * - 발송닷컴 알림톡 자동 발송: 신청 완료(신청 즉시) / 입금 완료(입금확인 체크) / 수료 안내(수료 체크)
+ * - 발송닷컴 알림톡 자동 발송: 신청완료(확정 접수 즉시, 또는 상태를 '확정'으로 바꿀 때) / 대기접수(대기 접수 즉시)
+ *   / 입금완료(입금확인 체크) / 수료안내(수료 체크)
  * - '설정' 시트에서 정원·접수기간·알림톡 설정을 바꿀 수 있음
  * - 발송닷컴 아이디·비밀번호는 시트 메뉴 [알림톡] > [발송닷컴 계정 설정]으로 저장(스크립트 속성, 시트에 보이지 않음)
  */
@@ -22,7 +23,7 @@ var COURSES = [
     prep: '개인 노트북, 노트북 충전기 (ChatGPT 유료 계정 권장)' }
 ];
 var FEE_MEMBER = 50000;
-var FEE_NONMEMBER = 70000;
+var FEE_NONMEMBER = 100000;
 var SETTINGS = '설정';
 var API_URL = 'https://balsong.com/Linkage/API/';
 
@@ -33,12 +34,13 @@ var EXTRA_HEADERS = {
   D2: ['ChatGPT 유료 구독', '구글 계정 보유', '노트북·충전기 지참 확인'],
   D3: ['노트북·충전기 지참 확인']
 };
-var TAIL_HEADERS = ['개인정보 동의', '입금확인', '수료', '비고', '알림톡_신청', '알림톡_입금', '알림톡_수료'];
+var TAIL_HEADERS = ['개인정보 동의', '입금확인', '수료', '비고', '알림톡_신청', '알림톡_입금', '알림톡_수료', '알림톡_대기'];
 
 var KINDS = {
-  apply: { label: '신청완료', cfgRow: 14, logCol: '알림톡_신청', subject: '역량강화교육 신청 완료 안내' },
-  paid: { label: '입금완료', cfgRow: 15, logCol: '알림톡_입금', subject: '수강료 입금 완료 안내' },
-  done: { label: '수료안내', cfgRow: 16, logCol: '알림톡_수료', subject: '수료증 발송 안내' }
+  apply: { label: '신청완료', logCol: '알림톡_신청', subject: '역량강화교육 신청 완료 안내' },
+  wait: { label: '대기접수', logCol: '알림톡_대기', subject: '역량강화교육 대기 접수 안내' },
+  paid: { label: '입금완료', logCol: '알림톡_입금', subject: '수강료 입금 완료 안내' },
+  done: { label: '수료안내', logCol: '알림톡_수료', subject: '수료증 발송 안내' }
 };
 
 function headersFor(code) {
@@ -63,7 +65,7 @@ function onOpen() {
     .addItem('자동 발송 켜기(트리거 설치)', 'installTriggers')
     .addItem('템플릿 심사 상태 확인', 'checkTemplates')
     .addSeparator()
-    .addItem('미발송 신청완료 알림톡 보내기', 'resendApply')
+    .addItem('미발송 신청완료·대기접수 알림톡 보내기', 'resendApply')
     .addToUi();
 }
 
@@ -94,7 +96,7 @@ function checkTemplates() {
   var ui = SpreadsheetApp.getUi();
   if (res.Result !== 'OK') { ui.alert('조회 실패: ' + (res.Message || JSON.stringify(res))); return; }
   var cfg = readAlimCfg_();
-  var want = {}; want[cfg.codes.apply] = '신청완료'; want[cfg.codes.paid] = '입금완료'; want[cfg.codes.done] = '수료안내';
+  var want = {}; want[cfg.codes.apply] = '신청완료'; want[cfg.codes.wait] = '대기접수'; want[cfg.codes.paid] = '입금완료'; want[cfg.codes.done] = '수료안내';
   var names = { REQ: '심사중', APR: '승인', REJ: '반려', KRR: '거절' };
   var lines = (res.List || []).filter(function (t) { return want[String(t.Template_Seq)]; })
     .map(function (t) { return want[String(t.Template_Seq)] + ' (' + t.Template_Seq + '): ' + (names[t.Status] || t.Status); });
@@ -123,7 +125,14 @@ function setup() {
     });
   });
   var st = ss.getSheetByName(SETTINGS) || ss.insertSheet(SETTINGS);
+  // 기존 설정값(정원·접수기간·발송 스위치)은 유지
+  var keep = st.getLastRow() >= 7 ? {
+    caps: st.getRange(2, 4, 3, 1).getValues(),
+    start: st.getRange('B6').getValue(), end: st.getRange('B7').getValue(),
+    on: st.getRange('B13').getValue()
+  } : null;
   st.clear();
+  st.getRange('A1:Z100').clearDataValidations();
   st.getRange(1, 1, 1, 4).setValues([['과정코드', '시트 이름', '과정', '정원']]).setFontWeight('bold');
   COURSES.forEach(function (c, i) {
     st.getRange(i + 2, 1, 1, 4).setValues([[c.code, c.sheet, c.label, c.cap]]);
@@ -132,24 +141,30 @@ function setup() {
     ['접수 시작', new Date(2027, 0, 25, 9, 0, 0)],
     ['접수 마감', new Date(2027, 1, 5, 18, 0, 0)]
   ]);
+  if (keep) {
+    st.getRange(2, 4, 3, 1).setValues(keep.caps);
+    if (keep.start instanceof Date) st.getRange('B6').setValue(keep.start);
+    if (keep.end instanceof Date) st.getRange('B7').setValue(keep.end);
+  }
   st.getRange('B6:B7').setNumberFormat('yyyy-mm-dd hh:mm');
   st.getRange(9, 1, 3, 1).setValues([
     ['※ 정원은 D열 숫자를 바꾸면 바로 반영됩니다.'],
     ['※ 접수 기간 밖에는 신청이 막힙니다. 테스트할 때는 접수 시작을 지금보다 이전 시각으로 바꾸세요.'],
     ['※ 확정자가 취소하면 상태를 "취소"로 바꾸고, 대기 1번에게 연락한 뒤 상태를 "확정"으로 바꿔 주세요.']
   ]);
-  st.getRange(13, 1, 7, 2).setValues([
-    ['알림톡 발송', '꺼짐'],
-    ['신청완료 템플릿 코드', 16099],
+  st.getRange(13, 1, 8, 2).setValues([
+    ['알림톡 발송', keep && keep.on === '켜짐' ? '켜짐' : '꺼짐'],
+    ['신청완료 템플릿 코드', 16102],
+    ['대기접수 템플릿 코드', 16103],
     ['입금완료 템플릿 코드', 16100],
     ['수료안내 템플릿 코드', 16101],
     ['발신번호', '01067031285'],
     ['실패 시 문자 전환', 'LMS'],
-    ['※ 카카오 심사가 끝나 3개 템플릿이 모두 "승인"되면 B13을 "켜짐"으로 바꾸세요.', '']
+    ['※ 카카오 심사가 끝나 4개 템플릿이 모두 "승인"되면 B13을 "켜짐"으로 바꾸세요.', '']
   ]);
-  st.getRange('A13:A18').setFontWeight('bold');
+  st.getRange('A13:A19').setFontWeight('bold');
   st.getRange('B13').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['켜짐', '꺼짐']).build());
-  st.getRange('B17').setNumberFormat('@').setValue('01067031285');
+  st.getRange('B18').setNumberFormat('@').setValue('01067031285');
   st.setColumnWidth(1, 170);
   st.setColumnWidth(2, 200);
   st.setColumnWidth(3, 220);
@@ -175,12 +190,12 @@ function readSettings_(ss) {
 
 function readAlimCfg_() {
   var st = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SETTINGS);
-  var v = st.getRange(13, 2, 6, 1).getValues().map(function (r) { return String(r[0]).trim(); });
+  var v = st.getRange(13, 2, 7, 1).getValues().map(function (r) { return String(r[0]).trim(); });
   return {
     on: v[0] === '켜짐',
-    codes: { apply: v[1], paid: v[2], done: v[3] },
-    callback: v[4].replace(/\D/g, ''),
-    failTo: v[5]
+    codes: { apply: v[1], wait: v[2], paid: v[3], done: v[4] },
+    callback: v[5].replace(/\D/g, ''),
+    failTo: v[6]
   };
 }
 
@@ -278,9 +293,9 @@ function doPost(e) {
         String(d.email).trim(), String(d.org).trim(), String(d.position).trim(), member ? '납부' : '미납', fee];
       if (c.code === 'D2') row = row.concat(['예', '예', '예']);
       if (c.code === 'D3') row = row.concat(['예']);
-      row = row.concat(['동의', false, false, '', '', '', '']);
+      row = row.concat(['동의', false, false, '', '', '', '', '']);
       sh.appendRow(row);
-      toNotify.push({ sheet: sh, row: sh.getLastRow(), code: c.code });
+      toNotify.push({ sheet: sh, row: sh.getLastRow(), code: c.code, status: status });
       results.push({ code: c.code, label: c.label, status: status, wait: wait, receipt: receipt, fee: fee });
     });
   } catch (ex) {
@@ -289,7 +304,10 @@ function doPost(e) {
     lock.releaseLock();
   }
   // 알림톡은 접수가 끝난 뒤 보냄 (실패해도 접수에는 영향 없음)
-  try { notifyRows_('apply', toNotify); } catch (ex2) { console.error(ex2); }
+  try {
+    notifyRows_('apply', toNotify.filter(function (t) { return t.status === '확정'; }));
+    notifyRows_('wait', toNotify.filter(function (t) { return t.status === '대기'; }));
+  } catch (ex2) { console.error(ex2); }
   return json_({ ok: true, results: results });
 }
 
@@ -322,6 +340,14 @@ function onSheetEdit(e) {
   var colDone = colOf_(c.code, '수료');
   var r0 = e.range.getRow(), c0 = e.range.getColumn();
   var nr = e.range.getNumRows(), nc = e.range.getNumColumns();
+  // 상태(C열)를 '확정'으로 바꾸면 신청완료(입금 안내) 알림톡 발송 — 이미 받은 사람은 건너뜀
+  if (c0 <= 3 && c0 + nc - 1 >= 3) {
+    var promoted = [];
+    for (var rr = Math.max(r0, 2); rr < r0 + nr; rr++) {
+      if (String(sh.getRange(rr, 3).getValue()).trim() === '확정') promoted.push({ sheet: sh, row: rr, code: c.code });
+    }
+    notifyRows_('apply', promoted);
+  }
   [['paid', colPaid], ['done', colDone]].forEach(function (pair) {
     var col = pair[1];
     if (col < c0 || col > c0 + nc - 1) return;
@@ -341,14 +367,15 @@ function resendApply() {
     var sh = ss.getSheetByName(c.sheet);
     var last = sh.getLastRow();
     if (last < 2) return;
-    var logs = sh.getRange(2, colOf_(c.code, '알림톡_신청'), last - 1, 1).getValues();
     var st = sh.getRange(2, 3, last - 1, 1).getValues();
-    logs.forEach(function (l, i) {
-      if (!/^발송/.test(String(l[0])) && st[i][0] !== '취소') targets.push({ sheet: sh, row: i + 2, code: c.code });
+    st.forEach(function (s, i) {
+      if (s[0] === '확정') targets.push({ sheet: sh, row: i + 2, code: c.code, status: '확정' });
+      else if (s[0] === '대기') targets.push({ sheet: sh, row: i + 2, code: c.code, status: '대기' });
     });
   });
-  var n = notifyRows_('apply', targets);
-  SpreadsheetApp.getUi().alert(n + '건 발송 요청했습니다. 결과는 각 시트의 알림톡_신청 열을 확인하세요.');
+  var n = notifyRows_('apply', targets.filter(function (t) { return t.status === '확정'; }));
+  var w = notifyRows_('wait', targets.filter(function (t) { return t.status === '대기'; }));
+  SpreadsheetApp.getUi().alert('신청완료 ' + n + '건, 대기접수 ' + w + '건 발송 요청했습니다. 결과는 각 시트의 알림톡 열을 확인하세요.');
 }
 
 /**
@@ -378,6 +405,7 @@ function notifyRows_(kind, targets) {
       '#{장소}': c.place,
       '#{접수번호}': String(get('접수번호')),
       '#{접수상태}': status,
+      '#{대기순번}': String(get('대기순번')),
       '#{수강료}': Number(get('수강료')).toLocaleString('ko-KR') + '원',
       '#{준비물}': c.prep,
       '#{이메일}': String(get('이메일'))
@@ -423,4 +451,19 @@ function callApi_(params) {
   } catch (ex) {
     return { Result: 'ERROR', Message: ex.message };
   }
+}
+
+/** 점검용: 계정 저장 여부·템플릿 상태·트리거를 실행 로그에 출력 (비밀번호 값은 출력하지 않음) */
+function diag() {
+  var p = PropertiesService.getScriptProperties();
+  console.log('발송닷컴 아이디 저장: ' + (p.getProperty('BALSONG_ID') ? '예' : '아니오') + ' / 비밀번호 저장: ' + (p.getProperty('BALSONG_PW') ? '예' : '아니오'));
+  var cfg = readAlimCfg_();
+  console.log('알림톡 발송 스위치: ' + (cfg.on ? '켜짐' : '꺼짐') + ' / 발신번호: ' + cfg.callback + ' / 템플릿: ' + JSON.stringify(cfg.codes));
+  var res = callApi_({ Service: 'ATALK', Type: 'Template_List', Status: '' });
+  console.log('발송닷컴 연결: ' + res.Result + (res.Message ? ' (' + res.Message + ')' : '') + ' / 잔액: ' + res.Cash);
+  var want = [cfg.codes.apply, cfg.codes.wait, cfg.codes.paid, cfg.codes.done];
+  (res.List || []).forEach(function (t) {
+    if (want.indexOf(String(t.Template_Seq)) >= 0) console.log('템플릿 ' + t.Template_Seq + ' ' + t.Template_NM + ': ' + t.Status + ' / 채널 ' + t.Channel_ID);
+  });
+  console.log('트리거: ' + ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction() + '(' + t.getEventType() + ')'; }).join(', '));
 }
