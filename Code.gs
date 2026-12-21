@@ -510,6 +510,19 @@ function diag() {
 
 /* ───────────── 수료증 ───────────── */
 var CERT_IMG_BASE = 'https://raw.githubusercontent.com/webmaster689/2027-leader-special-edu/main/cert/';
+/** 저장소의 cert/ 파일을 캐시 없이 최신본으로 가져옴 */
+function certAsset_(name) {
+  var r = UrlFetchApp.fetch('https://api.github.com/repos/webmaster689/2027-leader-special-edu/contents/cert/' + name + '?ref=main',
+    { headers: { Accept: 'application/vnd.github.raw' }, muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) r = UrlFetchApp.fetch(CERT_IMG_BASE + name); // API 한도 초과 시 일반 주소로
+  return r.getBlob().setName(name);
+}
+
+/** 테스트 후 수료증 발급번호를 2027-001부터 다시 시작 (실제 발급 시작 전에만 사용) */
+function resetCertSeq() {
+  PropertiesService.getScriptProperties().deleteProperty('CERT_SEQ');
+  try { SpreadsheetApp.getUi().alert('발급번호를 초기화했습니다. 다음 수료증은 2027-001호부터 발급됩니다.'); } catch (e) {}
+}
 var SEAL_B64 = ''; // 직인 이미지는 보안상 공개 저장소에 올리지 않고 Apps Script 안에만 넣어 둠
 
 function certFolders_() {
@@ -525,7 +538,7 @@ function certFolders_() {
 
 /** A4 세로(210×297mm) 빈 PPTX를 Google 프레젠테이션으로 변환해 폴더에 만듦 */
 function createA4Deck_(name, folderId) {
-  var pptx = UrlFetchApp.fetch(CERT_IMG_BASE + 'blank_a4.pptx').getBlob().getBytes();
+  var pptx = certAsset_('blank_a4.pptx').getBytes();
   var bd = 'cert' + Date.now();
   var meta = { name: name, mimeType: 'application/vnd.google-apps.presentation', parents: [folderId] };
   var head = Utilities.newBlob('--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) +
@@ -560,7 +573,7 @@ function buildCertTemplate() {
   var slide = deck.getSlides()[0];
   slide.getPageElements().forEach(function (e) { e.remove(); });
   var W = 595.28, H = 841.89, FONT = 'Nanum Myeongjo', NAVY = '#1F3A5F';
-  var img = function (name) { return UrlFetchApp.fetch(CERT_IMG_BASE + name).getBlob(); };
+  var img = function (name) { return certAsset_(name); };
 
   // 테두리
   var b1 = slide.insertShape(SlidesApp.ShapeType.RECTANGLE, 22, 22, W - 44, H - 44);
