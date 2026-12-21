@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역량강화교육 신청 | AI 시대, 복지기관은 어떻게 일할까?</title>
+<meta name="description" content="2027 사회복지사 역량강화교육 「AI 시대, 복지기관은 어떻게 일할까?」 온라인 신청">
+<meta property="og:title" content="2027 사회복지사 역량강화교육 신청">
+<meta property="og:description" content="AI 시대, 복지기관은 어떻게 일할까? · 2/18 · 2/25 · 2/26 · 부산사회복지종합센터">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{
+  --navy:#0E2A47; --navy2:#16395f; --green:#16B97A; --green-soft:#E6F7EF;
+  --red:#D93A2B; --red-soft:#FDECEA; --ink:#1B2430; --sub:#5B6675; --line:#E3E7EC; --bg:#F4F6F9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.55;word-break:keep-all}
+button,input,select{font:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+/* hero */
+.hero{background:var(--navy);color:#fff;padding:40px 0 34px}
+.kicker{display:inline-block;font-weight:700;font-size:14px;padding-bottom:4px;border-bottom:3px solid var(--green)}
+.hero h1{font-size:clamp(28px,7vw,42px);line-height:1.2;margin:14px 0 10px;font-weight:800;letter-spacing:-.02em}
+.hero p{margin:0;color:#C9D6E5;font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:22px}
+.fact{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px}
+.fact b{display:block;font-size:12px;color:#9FB4CC;font-weight:600;margin-bottom:2px}
+.fact span{font-size:14.5px;font-weight:600}
+@media(min-width:640px){.facts{grid-template-columns:repeat(4,1fr)}}
+
+/* stepper */
+.stepper{display:flex;gap:6px;margin:22px 0 14px}
+.stepper div{flex:1;text-align:center;font-size:12.5px;color:var(--sub);font-weight:600}
+.stepper div i{display:block;height:5px;border-radius:5px;background:var(--line);margin-bottom:6px}
+.stepper div.on{color:var(--navy)} .stepper div.on i{background:var(--green)}
+
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(14,42,71,.06);margin-bottom:14px}
+h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+.hint{color:var(--sub);font-size:14px;margin:0 0 14px}
+
+/* course cards */
+.course{border:2px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;cursor:pointer;
+  transition:border-color .15s,background .15s;position:relative;background:#fff}
+.course:hover{border-color:#b9c7d6}
+.course.sel{border-color:var(--green);background:#FAFEFC}
+.course.disabled{cursor:not-allowed;opacity:.55}
+.c-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.date{font-weight:800;font-size:20px;color:var(--navy)}
+.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--green-soft);color:#0b7a50}
+.badge.full{background:#FFF4E0;color:#A35B00}
+.badge.lap{background:#EEF2FF;color:#3443a8}
+.check{margin-left:auto;width:26px;height:26px;border-radius:8px;border:2px solid #c3ccd6;display:grid;place-items:center;flex:none}
+.course.sel .check{background:var(--green);border-color:var(--green)}
+.course.sel .check::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.c-title{font-size:17px;font-weight:800;margin:10px 0 2px}
+.c-meta{color:var(--sub);font-size:13.5px}
+.lecturer{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
+.lecturer img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;background:#eee}
+.lecturer b{font-size:15.5px} .lecturer small{color:var(--sub);font-size:13px}
+.lecturer .topic{font-size:14px;font-weight:600;margin-top:2px}
+.lecturer .time{font-size:13px;color:var(--sub)}
+details{margin-top:8px} summary{cursor:pointer;color:var(--navy2);font-size:13.5px;font-weight:600}
+details ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:#36404d}
+.alert{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:12px}
+.alert.red{background:var(--red-soft);color:#8d1f15;border:1.5px solid #F3B5AE}
+.alert.red b{color:var(--red)}
+.alert.blue{background:#EEF2FF;color:#2a3680}
+.alert.gray{background:#F1F3F6;color:#3b4553}
+
+/* form */
+label.f{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+label.f em{color:var(--red);font-style:normal}
+input[type=text],input[type=tel],input[type=email],input[type=date]{
+  width:100%;padding:13px 14px;border:1.5px solid #CFD6DE;border-radius:10px;font-size:16px;background:#fff}
+input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(22,185,122,.15)}
+.row2{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media(min-width:560px){.row2{grid-template-columns:1fr 1fr}}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{border:1.5px solid #CFD6DE;border-radius:10px;padding:12px;cursor:pointer;font-size:14.5px;text-align:center;font-weight:600}
+.seg input{display:none}
+.seg input:checked+span{color:var(--navy)}
+.seg label:has(input:checked){border-color:var(--green);background:var(--green-soft)}
+.seg small{display:block;font-weight:500;color:var(--sub);font-size:12.5px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid #CFD6DE;border-radius:10px;margin-top:8px;cursor:pointer;font-size:14.5px}
+.ck input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--green);flex:none}
+.ck:has(input:checked){border-color:var(--green);background:var(--green-soft)}
+.sec-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin:18px 0 4px}
+.sec-title img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.err{color:var(--red);font-size:13.5px;margin-top:10px;min-height:1em;font-weight:600}
+
+/* summary */
+table.sum{width:100%;border-collapse:collapse;font-size:14.5px}
+table.sum td{padding:10px 4px;border-bottom:1px solid var(--line)}
+table.sum td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+table.sum tr.total td{border-bottom:none;font-size:16px;color:var(--navy)}
+.consent{background:#F7F8FA;border-radius:10px;padding:12px 14px;font-size:13px;color:#46505c;max-height:170px;overflow:auto}
+
+/* buttons */
+.nav{display:flex;gap:10px;margin:18px 0 40px}
+.btn{flex:1;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}
+.btn.pri{background:var(--navy);color:#fff}
+.btn.pri:disabled{background:#9aa8b8;cursor:not-allowed}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid #CFD6DE;flex:0 0 32%}
+.hidden{display:none!important}
+
+/* result */
+.res{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;margin-top:10px;border:1.5px solid var(--line)}
+.res .st{font-weight:800;font-size:14px;padding:6px 10px;border-radius:8px;white-space:nowrap}
+.res.ok{border-color:#9fe0c4;background:#F4FCF8} .res.ok .st{background:var(--green);color:#fff}
+.res.wait{border-color:#f5d39c;background:#FFFAF0} .res.wait .st{background:#E08A00;color:#fff}
+.res.dup{background:#F5F6F8} .res.dup .st{background:#8792a0;color:#fff}
+.res small{display:block;color:var(--sub);font-size:12.5px}
+.bank{background:var(--navy);color:#fff;border-radius:14px;padding:18px;margin-top:14px}
+.bank b{font-size:20px;letter-spacing:.01em}
+.bank small{color:#b8c7d8;display:block}
+.copy{margin-top:8px;background:#fff;color:var(--navy);border:none;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}
+footer{text-align:center;padding:10px 0 40px;color:var(--sub);font-size:13px}
+footer img{height:30px;opacity:.9}
+.spinner{display:inline-block;width:16px;height:16px;border:2.5px solid #fff;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker">2027 사회복지사 역량강화교육</span>
+    <h1>AI 시대,<br>복지기관은 어떻게 일할까?</h1>
+    <p>우리 기관, 3년 뒤에도 이렇게 일할까요? 과정은 원하는 만큼 골라 신청할 수 있어요.</p>
+    <div class="facts">
+      <div class="fact"><b>신청 기간</b><span id="periodText">1. 25.(월) ~ 2. 5.(금)</span></div>
+      <div class="fact"><b>교육 장소</b><span>부산사회복지종합센터</span></div>
+      <div class="fact"><b>수강료(과정당)</b><span>연회비 납부 5만원<br>미납 7만원</span></div>
+      <div class="fact"><b>모집</b><span>선착순 마감<br>정원 초과 시 대기 접수</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="stepper" id="stepper">
+    <div data-s="1"><i></i>과정 선택</div>
+    <div data-s="2"><i></i>신청자 정보</div>
+    <div data-s="3"><i></i>준비사항</div>
+    <div data-s="4"><i></i>확인·동의</div>
+  </div>
+
+  <div id="stateBanner" class="alert gray hidden" style="margin:0 0 14px"></div>
+
+  <!-- STEP 1 -->
+  <section id="s1" class="step">
+    <div class="card">
+      <h2>신청할 과정을 골라 주세요</h2>
+      <p class="hint">여러 과정을 함께 신청할 수 있어요. 과정마다 따로 접수돼요.</p>
+      <div id="courseList"></div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="s2" class="step hidden">
+    <div class="card">
+      <h2>신청자 정보</h2>
+      <p class="hint">교육 안내와 이수 처리에 쓰여요. 정확하게 적어 주세요.</p>
+      <div class="row2">
+        <div><label class="f" for="name">성명 <em>*</em></label><input type="text" id="name" autocomplete="name"></div>
+        <div><label class="f" for="birth">생년월일 <em>*</em></label><input type="date" id="birth" min="1940-01-01" max="2008-12-31"></div>
+        <div><label class="f" for="phone">휴대폰 <em>*</em></label><input type="tel" id="phone" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel"></div>
+        <div><label class="f" for="email">이메일 <em>*</em></label><input type="email" id="email" autocomplete="email" placeholder="example@email.com"></div>
+        <div><label class="f" for="org">소속기관 <em>*</em></label><input type="text" id="org" autocomplete="organization"></div>
+        <div><label class="f" for="position">직위 <em>*</em></label><input type="text" id="position" placeholder="예: 관장, 팀장, 사회복지사"></div>
+      </div>
+      <label class="f">2026년도 또는 2027년도 연회비 납부 여부 <em>*</em></label>
+      <div class="seg">
+        <label><input type="radio" name="member" value="납부"><span>납부<small>과정당 50,000원</small></span></label>
+        <label><input type="radio" name="member" value="미납"><span>미납<small>과정당 70,000원</small></span></label>
+      </div>
+      <div class="err" id="err2"></div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="s3" class="step hidden">
+    <div class="card">
+      <h2>과정별 준비사항 확인</h2>
+      <p class="hint">2/25·2/26 과정은 실습 중심이라 준비물이 꼭 필요해요.</p>
+
+      <div id="prepD2" class="hidden">
+        <div class="sec-title"><img src="img/kjw.jpg" alt="">2/25(목) 김종원 강사 · 나만의 업무 도구로 줄이는 반복 업무</div>
+        <div class="alert red"><b>ChatGPT 유료 버전 사용자만 신청 가능</b>합니다. 무료 계정이나 다른 AI 유료 계정으로는 대신할 수 없어요.<br>기타 문의는 협회로 연락 주세요. <span class="contactText"></span></div>
+        <label class="f">ChatGPT 유료 버전을 구독하고 있나요? <em>*</em></label>
+        <div class="seg">
+          <label><input type="radio" name="gptPaid" value="예"><span>예, 유료 구독 중</span></label>
+          <label><input type="radio" name="gptPaid" value="아니오"><span>아니오</span></label>
+        </div>
+        <div id="gptNo" class="alert red hidden">
+          ChatGPT 유료 버전을 쓰지 않으면 2/25 과정은 신청할 수 없어요. 교육 전까지 유료 구독을 시작할 예정이면 구독한 뒤 신청해 주세요. 기타 문의는 협회로 연락 주세요.
+          <div style="margin-top:10px"><button type="button" class="copy" id="dropD2">2/25 과정 빼고 계속하기</button></div>
+        </div>
+        <label class="ck"><input type="checkbox" id="d2Google"><span>구글(Google) 계정이 있어요.</span></label>
+        <label class="ck"><input type="checkbox" id="d2Laptop"><span><b>개인 노트북을 꼭 가져올게요.</b> (실습 중심 교육이라 노트북 없이는 참여가 어려워요)</span></label>
+      </div>
+
+      <div id="prepD3" class="hidden">
+        <div class="sec-title"><img src="img/kgt.jpg" alt="">2/26(금) 김근태 강사 · AI, 오늘 내 업무에 써봅니다</div>
+        <div class="alert blue">ChatGPT 무료 계정으로도 참여할 수 있지만, 원활한 실습과 더 완성도 높은 결과물을 위해 유료 계정을 권장해요.</div>
+        <label class="ck"><input type="checkbox" id="d3Laptop"><span><b>개인 노트북을 꼭 가져올게요.</b> (실습 중심 교육이라 노트북 없이는 참여가 어려워요)</span></label>
+      </div>
+      <div class="err" id="err3"></div>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section id="s4" class="step hidden">
+    <div class="card">
+      <h2>신청 내용 확인</h2>
+      <p class="hint">정원이 찬 과정은 대기자로 접수돼요. 입금은 확정된 과정만 해 주세요.</p>
+      <table class="sum" id="sumTable"></table>
+      <label class="f" style="margin-top:20px">개인정보 수집·이용 동의 <em>*</em></label>
+      <div class="consent">
+        <b>수집 항목</b> 성명, 생년월일, 휴대폰, 이메일, 소속기관, 직위, 연회비 납부 여부, 과정별 준비사항 확인 내용<br>
+        <b>수집 목적</b> 교육 신청 접수, 대기자 관리, 교육 안내 연락, 수강료 확인, 교육 이수 관리<br>
+        <b>보유 기간</b> 교육 종료 후 관련 법령 및 협회 규정에 따른 보존 기간까지 보관 후 파기<br>
+        <b>동의 거부</b> 동의하지 않을 수 있으나, 이 경우 교육 신청이 제한됩니다.
+      </div>
+      <label class="ck"><input type="checkbox" id="consent"><span>위 내용을 확인했고 개인정보 수집·이용에 동의합니다.</span></label>
+      <div class="err" id="err4"></div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="sDone" class="hidden">
+    <div class="card">
+      <h2 id="doneTitle">신청이 접수되었어요</h2>
+      <p class="hint" id="doneHint"></p>
+      <div id="resList"></div>
+      <div id="bankBox"></div>
+      <div class="alert gray" id="waitNote" style="margin-top:14px"></div>
+    </div>
+    <div class="nav"><button class="btn pri" onclick="location.reload()">다른 신청하기</button></div>
+  </section>
+
+  <div class="nav" id="nav">
+    <button class="btn sec hidden" id="prevBtn" type="button">이전</button>
+    <button class="btn pri" id="nextBtn" type="button">다음</button>
+  </div>
+</main>
+
+<footer>
+  <img src="img/logo.png" alt="부산광역시사회복지사협회"><br>
+  <span class="contactText"></span>
+</footer>
+
+<script>
+/* ===== 설정 ===== */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbzYXGkQfelUuhItEIRtfLaei5pwP8U1XI7IZn3xqCYQ4UQSExbUokmaSoeTX8xK8vmy/exec',
+  contact: '☎ 051-507-1285',
+  bank: { name: '국민은행', account: '951701-01-404690', holder: '부산사회복지사협회' },
+  fee: { '납부': 50000, '미납': 70000 }
+};
+
+const COURSES = [
+  { code:'D1', date:'2.18.(목)', title:'우리 기관, 3년 뒤에도 이렇게 일할까요?', room:'203호(대강당)', time:'10:00~18:00 (7시간)',
+    target:'최고관리자 및 관심 있는 부산 지역 사회복지사', badges:[],
+    lecturers:[
+      { img:'img/jsh.jpg', name:'정수홍', role:'부민노인복지관 관장', topic:'AI 시대, 기관의 방향과 리더의 역할', time:'10:00~12:00',
+        items:['디지털 전환(DX) 및 AI 전환(AX)의 이해','문제 중심의 기술 도입과 업무방식 재설계','리더의 판단과 책임 및 조직 운영 기준 설정','구성원의 학습과 성장을 지원하는 리더십','AI 시대 사회복지사의 전문성과 역할'] },
+      { img:'img/yws.jpg', name:'양원석', role:'푸른복지사무소 소장', topic:'사회복지실천 패러다임 변화', time:'13:00~18:00',
+        items:['거시경제 및 사회환경 변화의 이해','고도성장기 이후 복지기관의 운영 방향','AI 발전에 따른 사회복지사의 핵심역량','사회사업의 본질과 자주·공존·공생','사회복지기관의 고유성과 자리매김'] }
+    ],
+    note:'2월 18일 과정은 정수홍 관장님과 양원석 소장님의 강의를 모두 포함합니다.' },
+  { code:'D2', date:'2.25.(목)', title:'나만의 업무 도구로 줄이는 반복 업무', room:'310호(전산교육실)', time:'09:00~18:00 (8시간)',
+    target:'바이브코딩 중·고급반', badges:['노트북 필수','ChatGPT 유료 필수'],
+    lecturers:[
+      { img:'img/kjw.jpg', name:'김종원', role:'소셜프리즘 대표', topic:'구글 AI 스튜디오로 업무용 앱 만들기', time:'09:00~18:00',
+        items:['바이브코딩의 개념 및 업무 활용','Google AI Studio 기능 및 프롬프트 작성','HTML·JavaScript 기반 업무용 앱 제작','앱 기능 확장, 오류 수정 및 디자인 개선','업무 맞춤형 앱 제작 및 개별 코칭','완성 앱 실행·저장·공유 및 실무 적용'] }
+    ],
+    warn:true },
+  { code:'D3', date:'2.26.(금)', title:'AI, 오늘 내 업무에 써봅니다', room:'310호(전산교육실)', time:'09:00~18:00 (8시간)',
+    target:'AI 실무 초급반 · 실무자 및 관심 있는 부산 지역 사회복지사', badges:['노트북 필수'],
+    lecturers:[
+      { img:'img/kgt.jpg', name:'김근태', role:'비영리마케팅연구소 복지꿀팁 대표', topic:'행정 문서 작성·사례관리·홍보 콘텐츠 실습', time:'09:00~18:00',
+        items:['생성형 AI 기초 및 프롬프트 작성','보고서·회의록·공문 등 행정 문서 작성','상담기록 및 사례관리 문서 작성','욕구조사·만족도 데이터 분석 및 시각화','개인정보 보호 및 AI 윤리','SNS·카드뉴스·홍보 이미지 제작','숏폼 콘텐츠 기획 및 업무용 GPT 활용'] }
+    ] }
+];
+
+/* ===== 상태 ===== */
+let step = 1, selected = new Set(), status = null, submitting = false;
+const $ = id => document.getElementById(id);
+const won = n => n.toLocaleString('ko-KR') + '원';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.querySelectorAll('.contactText').forEach(el => el.textContent = CONFIG.contact);
+
+function renderCourses(){
+  $('courseList').innerHTML = COURSES.map(c => {
+    const st = status && status.courses ? status.courses[c.code] : null;
+    let seat = '';
+    if (st) {
+      const left = st.cap - st.confirmed;
+      seat = (left > 0 && st.waiting === 0)
+        ? `<span class="badge">잔여 ${left}석 / ${st.cap}명</span>`
+        : `<span class="badge full">정원 마감 · 대기 접수 중${st.waiting ? ` (대기 ${st.waiting}명)` : ''}</span>`;
+    }
+    const lec = c.lecturers.map(l => `
+      <div class="lecturer">
+        <img src="${l.img}" alt="${l.name} 강사">
+        <div><b>${l.name}</b> <small>${l.role}</small>
+          <div class="topic">${l.topic}</div><div class="time">${l.time}</div>
+          <details onclick="event.stopPropagation()"><summary>세부 교육내용</summary><ul>${l.items.map(i=>`<li>${i}</li>`).join('')}</ul></details>
+        </div>
+      </div>`).join('');
+    return `
+    <div class="course ${selected.has(c.code)?'sel':''}" data-code="${c.code}" role="checkbox" aria-checked="${selected.has(c.code)}" tabindex="0">
+      <div class="c-top"><span class="date">${c.date}</span>${c.badges.map(b=>`<span class="badge lap">${b}</span>`).join('')}${seat}<span class="check"></span></div>
+      <div class="c-title">${c.title}</div>
+      <div class="c-meta">${c.time} · ${c.room}<br>${c.target}</div>
+      ${lec}
+      ${c.note?`<div class="alert gray">${c.note}</div>`:''}
+      ${c.warn?`<div class="alert red"><b>ChatGPT 유료 버전 사용자만 신청 가능</b> · 기타 문의는 협회로 ${esc(CONFIG.contact)}<br><span style="font-size:13px">구글 계정과 개인 노트북도 꼭 필요해요. 무료 계정·다른 AI 유료 계정으로는 대체할 수 없어요.</span></div>`:''}
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.course').forEach(el => {
+    const toggle = () => { const c = el.dataset.code; selected.has(c) ? selected.delete(c) : selected.add(c); renderCourses(); updateNextState(); };
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+  });
+}
+
+function needsPrep(){ return selected.has('D2') || selected.has('D3'); }
+
+function show(n){
+  step = n;
+  ['s1','s2','s3','s4'].forEach((id,i) => $(id).classList.toggle('hidden', i+1 !== n));
+  document.querySelectorAll('#stepper div').forEach(d => d.classList.toggle('on', +d.dataset.s <= n));
+  $('prevBtn').classList.toggle('hidden', n === 1);
+  $('nextBtn').textContent = n === 4 ? '신청하기' : '다음';
+  if (n === 3) { $('prepD2').classList.toggle('hidden', !selected.has('D2')); $('prepD3').classList.toggle('hidden', !selected.has('D3')); }
+  if (n === 4) renderSummary();
+  updateNextState();
+  window.scrollTo({top: document.querySelector('.stepper').offsetTop - 10, behavior:'smooth'});
+}
+
+function val(id){ return $(id).value.trim(); }
+function member(){ const r = document.querySelector('input[name=member]:checked'); return r ? r.value : ''; }
+function gpt(){ const r = document.querySelector('input[name=gptPaid]:checked'); return r ? r.value : ''; }
+
+function check2(){
+  const digits = val('phone').replace(/\D/g,'');
+  if (!val('name')) return '성명을 입력해 주세요.';
+  if (!val('birth')) return '생년월일을 입력해 주세요.';
+  if (!/^01\d{8,9}$/.test(digits)) return '휴대폰 번호를 확인해 주세요.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) return '이메일 주소를 확인해 주세요.';
+  if (!val('org')) return '소속기관을 입력해 주세요.';
+  if (!val('position')) return '직위를 입력해 주세요.';
+  if (!member()) return '연회비 납부 여부를 선택해 주세요.';
+  return '';
+}
+function check3(){
+  if (selected.has('D2')) {
+    if (!gpt()) return '2/25 과정: ChatGPT 유료 구독 여부를 선택해 주세요.';
+    if (gpt() !== '예') return '2/25 과정은 ChatGPT 유료 버전 사용자만 신청할 수 있어요. 과정을 빼고 계속하거나 협회로 문의해 주세요.';
+    if (!$('d2Google').checked) return '2/25 과정: 구글 계정이 있는지 확인해 주세요.';
+    if (!$('d2Laptop').checked) return '2/25 과정: 노트북 지참을 확인해 주세요.';
+  }
+  if (selected.has('D3') && !$('d3Laptop').checked) return '2/26 과정: 노트북 지참을 확인해 주세요.';
+  return '';
+}
+
+function updateNextState(){
+  const closed = status && status.state && status.state !== 'open';
+  if (step === 1) $('nextBtn').disabled = selected.size === 0;
+  else if (step === 4) $('nextBtn').disabled = submitting || closed;
+  else $('nextBtn').disabled = false;
+  $('gptNo').classList.toggle('hidden', gpt() !== '아니오');
+}
+
+function renderSummary(){
+  const fee = CONFIG.fee[member()] || 0;
+  const rows = COURSES.filter(c => selected.has(c.code)).map(c => {
+    const st = status && status.courses ? status.courses[c.code] : null;
+    const willWait = st && (st.confirmed >= st.cap || st.waiting > 0);
+    return `<tr><td><b>${c.date}</b> ${c.title}${willWait?'<br><small style="color:#A35B00">현재 정원 마감 → 대기 접수 예정</small>':''}</td><td>${won(fee)}</td></tr>`;
+  }).join('');
+  $('sumTable').innerHTML = rows +
+    `<tr class="total"><td>합계 (${selected.size}개 과정 · 연회비 ${member()})</td><td>${won(fee*selected.size)}</td></tr>`;
+}
+
+$('prevBtn').onclick = () => { let n = step - 1; if (n === 3 && !needsPrep()) n = 2; show(n); };
+$('nextBtn').onclick = () => {
+  if (step === 1) return show(2);
+  if (step === 2) { const e = check2(); $('err2').textContent = e; if (e) return; return show(needsPrep() ? 3 : 4); }
+  if (step === 3) { const e = check3(); $('err3').textContent = e; if (e) return; return show(4); }
+  if (step === 4) submit();
+};
+document.addEventListener('change', updateNextState);
+$('dropD2').onclick = () => {
+  selected.delete('D2'); renderCourses(); $('err3').textContent = '';
+  if (selected.size === 0) { show(1); } else { show(needsPrep() ? 3 : 4); }
+};
+$('phone').addEventListener('input', e => {
+  const d = e.target.value.replace(/\D/g,'').slice(0,11);
+  e.target.value = d.length < 4 ? d : d.length < 8 ? `${d.slice(0,3)}-${d.slice(3)}` : `${d.slice(0,3)}-${d.slice(3,d.length-4)}-${d.slice(-4)}`;
+});
+
+async function submit(){
+  if (!$('consent').checked) { $('err4').textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
+  $('err4').textContent = '';
+  submitting = true; updateNextState();
+  $('nextBtn').innerHTML = '<span class="spinner"></span>접수 중...';
+  const payload = {
+    courses: COURSES.map(c=>c.code).filter(c => selected.has(c)),
+    name: val('name'), birth: val('birth'), phone: val('phone'), email: val('email'),
+    org: val('org'), position: val('position'), member: member(),
+    gptPaid: gpt(), d2Google: $('d2Google').checked, d2Laptop: $('d2Laptop').checked, d3Laptop: $('d3Laptop').checked,
+    consent: $('consent').checked
+  };
+  try {
+    const res = await fetch(CONFIG.API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '접수하지 못했어요.');
+    done(data.results, payload);
+  } catch (e) {
+    $('err4').textContent = (e.message && !/fetch/i.test(e.message)) ? e.message : '네트워크 오류로 접수하지 못했어요. 잠시 후 다시 시도해 주세요.';
+    submitting = false; $('nextBtn').textContent = '신청하기'; updateNextState();
+  }
+}
+
+function done(results, p){
+  $('stepper').classList.add('hidden'); $('nav').classList.add('hidden');
+  ['s1','s2','s3','s4'].forEach(id => $(id).classList.add('hidden'));
+  $('sDone').classList.remove('hidden');
+  const byCode = Object.fromEntries(COURSES.map(c=>[c.code,c]));
+  $('resList').innerHTML = results.map(r => {
+    const c = byCode[r.code];
+    if (r.status === '확정') return `<div class="res ok"><span class="st">접수 확정</span><div><b>${c.date} ${c.title}</b><small>접수번호 ${r.receipt} · 수강료 ${won(r.fee)}</small></div></div>`;
+    if (r.status === '대기') return `<div class="res wait"><span class="st">대기 ${r.wait}번</span><div><b>${c.date} ${c.title}</b><small>접수번호 ${r.receipt} · 정원이 차서 대기자로 접수됐어요</small></div></div>`;
+    return `<div class="res dup"><span class="st">이미 신청</span><div><b>${c.date} ${c.title}</b><small>같은 이름·휴대폰으로 이미 신청된 과정이에요</small></div></div>`;
+  }).join('');
+  const ok = results.filter(r => r.status === '확정');
+  const wait = results.filter(r => r.status === '대기');
+  $('doneHint').textContent = `${p.name}님, 신청 결과를 확인해 주세요. 이 화면을 캡처해 두시면 좋아요.`;
+  if (ok.length) {
+    const total = ok.reduce((s,r)=>s+r.fee,0);
+    $('bankBox').innerHTML = `<div class="bank"><small>확정된 과정 수강료 입금 안내</small>
+      <div style="margin:6px 0 2px">${esc(CONFIG.bank.name)} <b>${esc(CONFIG.bank.account)}</b></div>
+      <small>예금주 ${esc(CONFIG.bank.holder)} · 입금자명은 신청자 성명(${esc(p.name)})으로 해 주세요</small>
+      <div style="font-size:22px;font-weight:800;margin-top:10px">${won(total)}</div>
+      <button class="copy" onclick="navigator.clipboard.writeText('${CONFIG.bank.account}').then(()=>this.textContent='계좌번호 복사됨')">계좌번호 복사</button></div>`;
+  }
+  $('waitNote').innerHTML = (wait.length ? '대기 과정은 취소자가 생기면 대기 순번대로 협회에서 연락드려요. <b>대기 과정 수강료는 확정 연락을 받은 뒤 입금</b>해 주세요.<br>' : '') +
+    `문의: 부산광역시사회복지사협회 ${esc(CONFIG.contact)}`;
+  if (!ok.length && !wait.length) $('doneTitle').textContent = '이미 신청된 과정이에요';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function loadStatus(){
+  if (!CONFIG.API_URL.startsWith('http')) return;
+  try {
+    const r = await fetch(CONFIG.API_URL);
+    status = await r.json();
+    if (status.state && status.state !== 'open') {
+      const b = $('stateBanner'); b.classList.remove('hidden');
+      b.innerHTML = status.state === 'before'
+        ? '<b>아직 신청 기간이 아니에요.</b> 과정 내용은 미리 볼 수 있고, 신청은 2027. 1. 25.(월)부터 가능해요.'
+        : '<b>신청이 마감되었어요.</b> 문의는 협회로 연락 주세요.';
+    }
+    renderCourses(); updateNextState();
+  } catch (e) { /* 잔여석 표시만 생략 */ }
+}
+
+renderCourses(); show(1); loadStatus();
+</script>
+</body>
+</html>
