@@ -523,6 +523,23 @@ function certFolders_() {
   return out;
 }
 
+/** A4 세로(210×297mm) 빈 PPTX를 Google 프레젠테이션으로 변환해 폴더에 만듦 */
+function createA4Deck_(name, folderId) {
+  var pptx = UrlFetchApp.fetch(CERT_IMG_BASE + 'blank_a4.pptx').getBlob().getBytes();
+  var bd = 'cert' + Date.now();
+  var meta = { name: name, mimeType: 'application/vnd.google-apps.presentation', parents: [folderId] };
+  var head = Utilities.newBlob('--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) +
+    '\r\n--' + bd + '\r\nContent-Type: application/vnd.openxmlformats-officedocument.presentationml.presentation\r\n\r\n').getBytes();
+  var tail = Utilities.newBlob('\r\n--' + bd + '--').getBytes();
+  var res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true', {
+    method: 'post', contentType: 'multipart/related; boundary=' + bd,
+    payload: head.concat(pptx).concat(tail),
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true
+  });
+  if (res.getResponseCode() >= 300) throw new Error('템플릿 생성 실패: ' + res.getContentText());
+  return JSON.parse(res.getContentText()).id;
+}
+
 /** 수료증 템플릿(Google 프레젠테이션, A4 세로)과 과정별 폴더를 만듦 */
 function buildCertTemplate() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -533,13 +550,13 @@ function buildCertTemplate() {
   p.setProperty('CERT_ROOT_ID', root.getId());
   certFolders_();
 
-  var pres = Slides.Presentations.create({
-    title: '2027 역량강화교육 수료증 템플릿',
-    pageSize: { width: { magnitude: 595.28, unit: 'PT' }, height: { magnitude: 841.89, unit: 'PT' } }
-  });
-  var file = DriveApp.getFileById(pres.presentationId);
-  file.moveTo(root);
-  var deck = SlidesApp.openById(pres.presentationId);
+  // 이전 템플릿은 휴지통으로
+  var oldId = p.getProperty('CERT_TEMPLATE_ID');
+  if (oldId) { try { DriveApp.getFileById(oldId).setTrashed(true); } catch (e) {} }
+  // Slides API로 새로 만들면 크기 지정이 무시되므로, A4 세로 빈 파일을 변환해서 만듦
+  var presId = createA4Deck_('2027 역량강화교육 수료증 템플릿', root.getId());
+  var pres = { presentationId: presId };
+  var deck = SlidesApp.openById(presId);
   var slide = deck.getSlides()[0];
   slide.getPageElements().forEach(function (e) { e.remove(); });
   var W = 595.28, H = 841.89, FONT = 'Nanum Myeongjo', NAVY = '#1F3A5F';
