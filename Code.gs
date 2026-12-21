@@ -12,15 +12,18 @@ var COURSES = [
   { code: 'D1', sheet: '1일차_0218_기관장과정', label: '1일차 2/18(목) 정수홍·양원석', cap: 80,
     title: '[2/18] 우리 기관, 3년 뒤에도 이렇게 일할까요? (정수홍·양원석)',
     when: '2027. 2. 18.(목) 10:00~18:00', place: '부산사회복지종합센터 203호(대강당)',
-    prep: '없음' },
+    prep: '없음',
+    subject: '우리 기관, 3년 뒤에도 이렇게 일할까요?', certDate: '2027년 2월 18일(목) 10:00~18:00', issueDate: '2027년 2월 18일' },
   { code: 'D2', sheet: '2일차_0225_김종원', label: '2일차 2/25(목) 김종원', cap: 40,
     title: '[2/25] 나만의 업무 도구로 줄이는 반복 업무 (김종원)',
     when: '2027. 2. 25.(목) 09:00~18:00', place: '부산사회복지종합센터 310호(전산교육실)',
-    prep: '개인 노트북, 노트북 충전기, 구글 계정, ChatGPT 유료 계정' },
+    prep: '개인 노트북, 노트북 충전기, 구글 계정, ChatGPT 유료 계정',
+    subject: '나만의 업무 도구로 줄이는 반복 업무', certDate: '2027년 2월 25일(목) 09:00~18:00', issueDate: '2027년 2월 25일' },
   { code: 'D3', sheet: '3일차_0226_김근태', label: '3일차 2/26(금) 김근태', cap: 40,
-    title: '[2/26] AI, 오늘 내 업무에 써봅니다 (김근태)',
+    title: '[2/26] 오늘 배워 내일 바로 쓰는 AI (김근태)',
     when: '2027. 2. 26.(금) 09:00~18:00', place: '부산사회복지종합센터 310호(전산교육실)',
-    prep: '개인 노트북, 노트북 충전기 (ChatGPT 유료 계정 권장)' }
+    prep: '개인 노트북, 노트북 충전기 (ChatGPT 유료 계정 권장)',
+    subject: '오늘 배워 내일 바로 쓰는 AI', certDate: '2027년 2월 26일(금) 09:00~18:00', issueDate: '2027년 2월 26일' }
 ];
 var FEE_MEMBER = 50000;
 var FEE_NONMEMBER = 100000;
@@ -34,7 +37,14 @@ var EXTRA_HEADERS = {
   D2: ['ChatGPT 유료 구독', '구글 계정 보유', '노트북·충전기 지참 확인'],
   D3: ['노트북·충전기 지참 확인']
 };
-var TAIL_HEADERS = ['개인정보 동의', '입금확인', '수료', '비고', '알림톡_신청', '알림톡_입금', '알림톡_수료', '알림톡_대기'];
+var TAIL_HEADERS = ['개인정보 동의', '입금확인', '수료', '비고', '알림톡_신청', '알림톡_입금', '알림톡_수료', '알림톡_대기',
+  '발급번호', '수료증', '수료증 메일'];
+/** 사전 질문(과정별 최대 5문항) — 웹 신청서의 질문과 순서가 같아야 함 */
+var SURVEY_HEADERS = {
+  D1: ['사전Q1 결재 방식', '사전Q2 직원 AI 활용 의지', '사전Q3 새 도구 요청 수용', '사전Q4 바꾸고 싶은 업무', '사전Q5 기대하는 점'],
+  D2: ['사전Q1 AI 업무 활용 빈도', '사전Q2 웹앱·코딩 경험', '사전Q3 줄이고 싶은 반복 업무', '사전Q4 만들고 싶은 도구', '사전Q5 기대하는 점'],
+  D3: ['사전Q1 AI 업무 활용 빈도', '사전Q2 써본 AI 도구', '사전Q3 AI로 해보고 싶은 업무', '사전Q4 AI 쓸 때 막히는 점', '사전Q5 기대하는 점']
+};
 
 var KINDS = {
   apply: { label: '신청완료', logCol: '알림톡_신청', subject: '역량강화교육 신청 완료 안내' },
@@ -44,7 +54,7 @@ var KINDS = {
 };
 
 function headersFor(code) {
-  return BASE_HEADERS.concat(EXTRA_HEADERS[code], TAIL_HEADERS);
+  return BASE_HEADERS.concat(EXTRA_HEADERS[code], TAIL_HEADERS, SURVEY_HEADERS[code]);
 }
 function colOf_(code, name) {
   return headersFor(code).indexOf(name) + 1;
@@ -66,6 +76,11 @@ function onOpen() {
     .addItem('템플릿 심사 상태 확인', 'checkTemplates')
     .addSeparator()
     .addItem('미발송 신청완료·대기접수 알림톡 보내기', 'resendApply')
+    .addToUi();
+  SpreadsheetApp.getUi().createMenu('수료증')
+    .addItem('수료증 템플릿 만들기(처음 1회)', 'buildCertTemplate')
+    .addItem('수료 체크된 사람 수료증 만들기(누락분)', 'makeMissingCerts')
+    .addItem('수료증 일괄 메일 발송', 'sendCertMails')
     .addToUi();
 }
 
@@ -110,6 +125,7 @@ function setup() {
   COURSES.forEach(function (c) {
     var sh = ss.getSheetByName(c.sheet) || ss.insertSheet(c.sheet);
     var h = headersFor(c.code);
+    if (sh.getMaxColumns() < h.length) sh.insertColumnsAfter(sh.getMaxColumns(), h.length - sh.getMaxColumns());
     sh.getRange(1, 1, 1, sh.getMaxColumns()).clearContent();
     sh.getRange(1, 1, 1, h.length).setValues([h])
       .setFontWeight('bold').setBackground('#0E2A47').setFontColor('#FFFFFF');
@@ -129,7 +145,8 @@ function setup() {
   var keep = st.getLastRow() >= 7 ? {
     caps: st.getRange(2, 4, 3, 1).getValues(),
     start: st.getRange('B6').getValue(), end: st.getRange('B7').getValue(),
-    on: st.getRange('B13').getValue()
+    on: st.getRange('B13').getValue(),
+    mailFrom: st.getRange('B22').getValue()
   } : null;
   st.clear();
   st.getRange('A1:Z100').clearDataValidations();
@@ -154,10 +171,10 @@ function setup() {
   ]);
   st.getRange(13, 1, 8, 2).setValues([
     ['알림톡 발송', keep && keep.on === '켜짐' ? '켜짐' : '꺼짐'],
-    ['신청완료 템플릿 코드', 16102],
-    ['대기접수 템플릿 코드', 16103],
-    ['입금완료 템플릿 코드', 16100],
-    ['수료안내 템플릿 코드', 16101],
+    ['신청완료 템플릿 코드', 16105],
+    ['대기접수 템플릿 코드', 16106],
+    ['입금완료 템플릿 코드', 16107],
+    ['수료안내 템플릿 코드', 16108],
     ['발신번호', '01067031285'],
     ['실패 시 문자 전환', 'LMS'],
     ['※ 카카오 심사가 끝나 4개 템플릿이 모두 "승인"되면 B13을 "켜짐"으로 바꾸세요.', '']
@@ -165,6 +182,15 @@ function setup() {
   st.getRange('A13:A19').setFontWeight('bold');
   st.getRange('B13').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['켜짐', '꺼짐']).build());
   st.getRange('B18').setNumberFormat('@').setValue('01067031285');
+  st.getRange(22, 1, 3, 2).setValues([
+    ['메일 발신 주소', (keep && keep.mailFrom) || 'webmaster@basw.or.kr'],
+    ['수료증 템플릿', ''],
+    ['수료증 폴더', '']
+  ]);
+  st.getRange('A22:A24').setFontWeight('bold');
+  var p = PropertiesService.getScriptProperties();
+  if (p.getProperty('CERT_TEMPLATE_ID')) st.getRange('B23').setValue('https://docs.google.com/presentation/d/' + p.getProperty('CERT_TEMPLATE_ID') + '/edit');
+  if (p.getProperty('CERT_ROOT_ID')) st.getRange('B24').setValue('https://drive.google.com/drive/folders/' + p.getProperty('CERT_ROOT_ID'));
   st.setColumnWidth(1, 170);
   st.setColumnWidth(2, 200);
   st.setColumnWidth(3, 220);
@@ -293,7 +319,9 @@ function doPost(e) {
         String(d.email).trim(), String(d.org).trim(), String(d.position).trim(), member ? '납부' : '미납', fee];
       if (c.code === 'D2') row = row.concat(['예', '예', '예']);
       if (c.code === 'D3') row = row.concat(['예']);
-      row = row.concat(['동의', false, false, '', '', '', '', '']);
+      row = row.concat(['동의', false, false, '', '', '', '', '', '', '', '']);
+      var sv = (d.survey && d.survey[c.code]) || {};
+      for (var qi = 1; qi <= SURVEY_HEADERS[c.code].length; qi++) row.push(String(sv['q' + qi] || '').slice(0, 300));
       sh.appendRow(row);
       toNotify.push({ sheet: sh, row: sh.getLastRow(), code: c.code, status: status });
       results.push({ code: c.code, label: c.label, status: status, wait: wait, receipt: receipt, fee: fee });
@@ -356,6 +384,7 @@ function onSheetEdit(e) {
       if (sh.getRange(r, col).getValue() === true) targets.push({ sheet: sh, row: r, code: c.code });
     }
     notifyRows_(pair[0], targets);
+    if (pair[0] === 'done' && targets.length) makeCerts_(targets);
   });
 }
 
@@ -466,4 +495,185 @@ function diag() {
     if (want.indexOf(String(t.Template_Seq)) >= 0) console.log('템플릿 ' + t.Template_Seq + ' ' + t.Template_NM + ': ' + t.Status + ' / 채널 ' + t.Channel_ID);
   });
   console.log('트리거: ' + ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction() + '(' + t.getEventType() + ')'; }).join(', '));
+}
+
+
+/* ───────────── 수료증 ───────────── */
+var CERT_IMG_BASE = 'https://raw.githubusercontent.com/webmaster689/2027-leader-special-edu/main/cert/';
+var SEAL_B64 = ''; // 직인 이미지는 보안상 공개 저장소에 올리지 않고 Apps Script 안에만 넣어 둠
+
+function certFolders_() {
+  var p = PropertiesService.getScriptProperties();
+  var root = DriveApp.getFolderById(p.getProperty('CERT_ROOT_ID'));
+  var out = {};
+  COURSES.forEach(function (c) {
+    var it = root.getFoldersByName(c.sheet);
+    out[c.code] = it.hasNext() ? it.next() : root.createFolder(c.sheet);
+  });
+  return out;
+}
+
+/** 수료증 템플릿(Google 프레젠테이션, A4 세로)과 과정별 폴더를 만듦 */
+function buildCertTemplate() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var p = PropertiesService.getScriptProperties();
+  var parent = DriveApp.getFileById(ss.getId()).getParents().next();
+  var rootIt = parent.getFoldersByName('수료증');
+  var root = rootIt.hasNext() ? rootIt.next() : parent.createFolder('수료증');
+  p.setProperty('CERT_ROOT_ID', root.getId());
+  certFolders_();
+
+  var pres = Slides.Presentations.create({
+    title: '2027 역량강화교육 수료증 템플릿',
+    pageSize: { width: { magnitude: 595.28, unit: 'PT' }, height: { magnitude: 841.89, unit: 'PT' } }
+  });
+  var file = DriveApp.getFileById(pres.presentationId);
+  file.moveTo(root);
+  var deck = SlidesApp.openById(pres.presentationId);
+  var slide = deck.getSlides()[0];
+  slide.getPageElements().forEach(function (e) { e.remove(); });
+  var W = 595.28, H = 841.89, FONT = 'Nanum Myeongjo', NAVY = '#1F3A5F';
+  var img = function (name) { return UrlFetchApp.fetch(CERT_IMG_BASE + name).getBlob(); };
+
+  // 테두리
+  var b1 = slide.insertShape(SlidesApp.ShapeType.RECTANGLE, 22, 22, W - 44, H - 44);
+  b1.getFill().setTransparent(); b1.getBorder().setWeight(2).getLineFill().setSolidFill(NAVY);
+  var b2 = slide.insertShape(SlidesApp.ShapeType.RECTANGLE, 29, 29, W - 58, H - 58);
+  b2.getFill().setTransparent(); b2.getBorder().setWeight(0.6).getLineFill().setSolidFill(NAVY);
+  // 워터마크 (글자 뒤)
+  slide.insertImage(img('cert_watermark.png'), (W - 330) / 2, 330, 330, 330 * 243 / 388);
+  // 로고
+  slide.insertImage(img('cert_power_logo.png'), W - 70 - 150, 62, 150, 150 * 151 / 430);
+
+  var box = function (text, x, y, w, h, size, bold, align, spacing) {
+    var t = slide.insertTextBox(text, x, y, w, h);
+    var r = t.getText();
+    r.getTextStyle().setFontFamily(FONT).setFontSize(size).setBold(!!bold).setForegroundColor('#111111');
+    r.getParagraphStyle().setParagraphAlignment(align || SlidesApp.ParagraphAlignment.START);
+    if (spacing) r.getParagraphStyle().setLineSpacing(spacing);
+    return t;
+  };
+  box('제 {{발급번호}} 호', 62, 120, 250, 24, 12, true);
+  box('수  료  증', 0, 165, W, 60, 38, true, SlidesApp.ParagraphAlignment.CENTER);
+  box('교 육 명 : 2027 부산 사회복지사 역량강화교육\n주    제 : {{주제}}\n일    자 : {{일자}}\n소    속 : {{소속}}\n성    명 : {{성명}}',
+    78, 270, W - 156, 170, 14, true, null, 190);
+  box('귀하는 본 협회가 주최한 역량강화 및 전문성 증진을 위한 「{{주제}}」 과정을 수료하였으므로 이 증서를 수여합니다.',
+    78, 470, W - 156, 90, 16, false, SlidesApp.ParagraphAlignment.JUSTIFIED, 180);
+  box('{{발급일}}', 0, 610, W, 30, 16, true, SlidesApp.ParagraphAlignment.CENTER);
+  slide.insertImage(img('cert_logo.png'), 118, 700, 52, 52 * 47 / 78);
+  box('부산광역시사회복지사협회장  윤 해 복', 178, 694, 300, 40, 19, true);
+  if (SEAL_B64) {
+    var seal = Utilities.newBlob(Utilities.base64Decode(SEAL_B64), 'image/png', 'seal.png');
+    slide.insertImage(seal, 418, 676, 74, 74 * 100 / 97);
+  }
+  deck.saveAndClose();
+  p.setProperty('CERT_TEMPLATE_ID', pres.presentationId);
+  var st = ss.getSheetByName(SETTINGS);
+  st.getRange('A22:B24').setValues([
+    ['메일 발신 주소', st.getRange('B22').getValue() || 'webmaster@basw.or.kr'],
+    ['수료증 템플릿', 'https://docs.google.com/presentation/d/' + pres.presentationId + '/edit'],
+    ['수료증 폴더', root.getUrl()]
+  ]);
+  try { SpreadsheetApp.getUi().alert('수료증 템플릿과 과정별 폴더를 만들었습니다. 설정 탭 B23 링크에서 디자인을 손볼 수 있어요.'); } catch (e) {}
+}
+
+/** 수료 체크된 행의 수료증 PDF를 과정별 폴더에 만듦 (이미 만든 행은 건너뜀) */
+function makeCerts_(targets) {
+  var p = PropertiesService.getScriptProperties();
+  var tid = p.getProperty('CERT_TEMPLATE_ID');
+  if (!tid || !targets.length) return 0;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  var made = 0;
+  try {
+    var folders = certFolders_();
+    var tmpl = DriveApp.getFileById(tid);
+    targets.forEach(function (t) {
+      var h = headersFor(t.code);
+      var v = t.sheet.getRange(t.row, 1, 1, h.length).getValues()[0];
+      var get = function (n) { return v[h.indexOf(n)]; };
+      var col = function (n) { return h.indexOf(n) + 1; };
+      if (get('수료증')) return;
+      if (get('상태') === '취소') return;
+      var no = String(get('발급번호') || '');
+      if (!no) {
+        var seq = Number(p.getProperty('CERT_SEQ') || 0) + 1;
+        p.setProperty('CERT_SEQ', String(seq));
+        no = '2027-' + ('00' + seq).slice(-3);
+        t.sheet.getRange(t.row, col('발급번호')).setValue(no);
+      }
+      var c = courseByCode_(t.code);
+      var name = String(get('성명')).trim(), org = String(get('소속기관')).trim();
+      var copy = tmpl.makeCopy('tmp_' + no, DriveApp.getRootFolder());
+      var deck = SlidesApp.openById(copy.getId());
+      var rep = { '{{발급번호}}': no, '{{주제}}': c.subject, '{{일자}}': c.certDate, '{{소속}}': org, '{{성명}}': name, '{{발급일}}': c.issueDate };
+      Object.keys(rep).forEach(function (k) { deck.replaceAllText(k, rep[k]); });
+      deck.saveAndClose();
+      var pdf = copy.getAs('application/pdf').setName(no + '_' + name + '_' + org + '.pdf');
+      var f = folders[t.code].createFile(pdf);
+      copy.setTrashed(true);
+      t.sheet.getRange(t.row, col('수료증')).setValue(f.getUrl());
+      made++;
+    });
+  } finally {
+    lock.releaseLock();
+  }
+  return made;
+}
+
+function makeMissingCerts() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var targets = [];
+  COURSES.forEach(function (c) {
+    var sh = ss.getSheetByName(c.sheet), last = sh.getLastRow();
+    if (last < 2) return;
+    var done = sh.getRange(2, colOf_(c.code, '수료'), last - 1, 1).getValues();
+    done.forEach(function (r, i) { if (r[0] === true) targets.push({ sheet: sh, row: i + 2, code: c.code }); });
+  });
+  var n = makeCerts_(targets);
+  SpreadsheetApp.getUi().alert('수료증 ' + n + '건을 새로 만들었습니다.');
+}
+
+/** 수료증 PDF가 있고 아직 메일을 안 보낸 사람에게 신청서 이메일로 일괄 발송 */
+function sendCertMails() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ui = SpreadsheetApp.getUi();
+  var from = String(ss.getSheetByName(SETTINGS).getRange('B22').getValue()).trim();
+  var me = Session.getActiveUser().getEmail();
+  var aliases = GmailApp.getAliases();
+  var list = [];
+  COURSES.forEach(function (c) {
+    var sh = ss.getSheetByName(c.sheet), last = sh.getLastRow();
+    if (last < 2) return;
+    var h = headersFor(c.code);
+    sh.getRange(2, 1, last - 1, h.length).getValues().forEach(function (v, i) {
+      var url = String(v[h.indexOf('수료증')]), mail = String(v[h.indexOf('이메일')]).trim();
+      if (url && mail && !v[h.indexOf('수료증 메일')]) list.push({ sh: sh, row: i + 2, c: c, v: v, h: h, url: url, mail: mail });
+    });
+  });
+  if (!list.length) { ui.alert('보낼 수료증이 없습니다. (수료증이 만들어졌고 아직 메일을 안 보낸 사람만 보냅니다)'); return; }
+  var useFrom = from && from !== me && aliases.indexOf(from) >= 0;
+  var senderText = useFrom ? from : me;
+  if (ui.alert('수료증 메일 발송', list.length + '명에게 수료증을 메일로 보냅니다.\n보내는 주소: ' + senderText + '\n계속할까요?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  var sent = 0;
+  list.forEach(function (x) {
+    var name = String(x.v[x.h.indexOf('성명')]);
+    var id = (x.url.match(/[-\w]{25,}/) || [])[0];
+    var stamp = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MM-dd HH:mm');
+    try {
+      var blob = DriveApp.getFileById(id).getBlob();
+      var subject = '[부산광역시사회복지사협회] 2027 부산 사회복지사 역량강화교육 수료증 발송';
+      var html = name + ' 선생님, 안녕하세요.<br>부산광역시사회복지사협회입니다.<br><br>' +
+        '2027 부산 사회복지사 역량강화교육 「' + x.c.subject + '」(' + x.c.certDate + ') 과정에 함께해 주셔서 감사합니다.<br>' +
+        '수료증을 첨부해 드리니 확인해 주세요.<br><br>문의 051-507-1285<br>부산광역시사회복지사협회 교육팀 드림';
+      var opt = { htmlBody: html, attachments: [blob], name: '부산광역시사회복지사협회' };
+      if (useFrom) opt.from = from;
+      GmailApp.sendEmail(x.mail, subject, html.replace(/<br>/g, '\n'), opt);
+      x.sh.getRange(x.row, x.h.indexOf('수료증 메일') + 1).setValue('발송 ' + stamp);
+      sent++;
+    } catch (e) {
+      x.sh.getRange(x.row, x.h.indexOf('수료증 메일') + 1).setValue('실패 ' + stamp + ': ' + e.message);
+    }
+  });
+  ui.alert(sent + '명에게 발송했습니다. 결과는 각 시트의 "수료증 메일" 열을 확인하세요.');
 }

@@ -92,6 +92,17 @@ input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(22,
 .ck:has(input:checked){border-color:var(--green);background:var(--green-soft)}
 .sec-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin:18px 0 4px}
 .sec-title img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+/* survey */
+.sv-course{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+.sv-course:first-child{border-top:none;margin-top:0;padding-top:0}
+.sv-q{margin-top:14px}
+.sv-q > b{display:block;font-size:14.5px;margin-bottom:8px}
+.sv-q > b em{color:var(--red);font-style:normal}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{border:1.5px solid #CFD6DE;border-radius:99px;padding:8px 13px;font-size:14px;cursor:pointer;font-weight:600;color:#36404d}
+.chips input{display:none}
+.chips label:has(input:checked){border-color:var(--green);background:var(--green-soft);color:#0b7a50}
+.sv-q input[type=text]{padding:11px 13px;font-size:15px}
 .err{color:var(--red);font-size:13.5px;margin-top:10px;min-height:1em;font-weight:600}
 
 /* summary */
@@ -145,9 +156,10 @@ footer img{height:30px;opacity:.9}
 <main class="wrap">
   <div class="stepper" id="stepper">
     <div data-s="1"><i></i>과정 선택</div>
-    <div data-s="2"><i></i>신청자 정보</div>
-    <div data-s="3"><i></i>준비사항</div>
-    <div data-s="4"><i></i>확인·동의</div>
+    <div data-s="2"><i></i>사전 질문</div>
+    <div data-s="3"><i></i>신청자 정보</div>
+    <div data-s="4"><i></i>준비사항</div>
+    <div data-s="5"><i></i>확인·동의</div>
   </div>
 
   <div id="stateBanner" class="alert gray hidden" style="margin:0 0 14px"></div>
@@ -158,6 +170,16 @@ footer img{height:30px;opacity:.9}
       <h2>신청할 과정을 골라 주세요</h2>
       <p class="hint">여러 과정을 함께 신청할 수 있어요. 과정마다 따로 접수돼요.</p>
       <div id="courseList"></div>
+    </div>
+  </section>
+
+  <!-- STEP 1-2 사전 질문 -->
+  <section id="sQ" class="step hidden">
+    <div class="card">
+      <h2>사전 질문 <span style="font-size:14px;color:var(--sub);font-weight:600">· 1분이면 끝나요</span></h2>
+      <p class="hint">교육 시작 오프닝 때 결과를 함께 나눠요. 주관식은 비워 두셔도 괜찮아요.</p>
+      <div id="surveyBox"></div>
+      <div class="err" id="errQ"></div>
     </div>
   </section>
 
@@ -206,7 +228,7 @@ footer img{height:30px;opacity:.9}
       </div>
 
       <div id="prepD3" class="hidden">
-        <div class="sec-title"><img src="img/kgt.jpg" alt="">2/26(금) 김근태 강사 · AI, 오늘 내 업무에 써봅니다</div>
+        <div class="sec-title"><img src="img/kgt.jpg" alt="">2/26(금) 김근태 강사 · 오늘 배워 내일 바로 쓰는 AI</div>
         <div class="alert blue">ChatGPT 무료 계정으로도 참여할 수 있지만, 원활한 실습과 더 완성도 높은 결과물을 위해 유료 계정을 권장해요.</div>
         <label class="ck"><input type="checkbox" id="d3Laptop"><span><b>개인 노트북과 충전기를 꼭 가져올게요.</b> (실습 중심 교육이라 노트북 없이는 참여가 어려워요)</span></label>
       </div>
@@ -281,13 +303,68 @@ const COURSES = [
         items:['바이브코딩의 개념 및 업무 활용','Google AI Studio 기능 및 프롬프트 작성','HTML·JavaScript 기반 업무용 앱 제작','앱 기능 확장, 오류 수정 및 디자인 개선','업무 맞춤형 앱 제작 및 개별 코칭','완성 앱 실행·저장·공유 및 실무 적용'] }
     ],
     warn:true },
-  { code:'D3', date:'2.26.(금)', title:'AI, 오늘 내 업무에 써봅니다', room:'310호(전산교육실)', time:'09:00~18:00 (8시간)',
+  { code:'D3', date:'2.26.(금)', title:'오늘 배워 내일 바로 쓰는 AI', room:'310호(전산교육실)', time:'09:00~18:00 (8시간)',
     target:'AI 교육 초·중급반 · 실무자 및 관심 있는 부산 지역 사회복지사', level:'AI 교육 초·중급반', badges:['노트북·충전기 필수'],
     lecturers:[
       { img:'img/kgt.jpg', name:'김근태', role:'비영리마케팅연구소 복지꿀팁 대표', topic:'행정 문서 작성·사례관리·홍보 콘텐츠 실습', time:'09:00~18:00',
         items:['생성형 AI 기초 및 프롬프트 작성','보고서·회의록·공문 등 행정 문서 작성','상담기록 및 사례관리 문서 작성','욕구조사·만족도 데이터 분석 및 시각화','개인정보 보호 및 AI 윤리','SNS·카드뉴스·홍보 이미지 제작','숏폼 콘텐츠 기획 및 업무용 GPT 활용'] }
     ] }
 ];
+
+/* ===== 사전 질문 (과정별 최대 5문항: 객관식 3 + 주관식 2) ===== */
+const FREQ = ['거의 매일','일주일에 몇 번','가끔','거의 안 써요'];
+const SURVEY = {
+  D1: [
+    { q:'우리 기관 결재는 주로 어떻게 하나요?', opts:['수기 결재','전자결재','수기·전자 섞어서'] },
+    { q:'직원들은 업무에 AI 활용을 원하나요?', opts:['적극적으로 원해요','관심은 있지만 망설여요','별로 원하지 않아요','잘 모르겠어요'] },
+    { q:'직원이 새로운 도구를 써보자고 하면?', opts:['바로 해보게 해요','검토 후 일부 받아들여요','신중하게 보류하는 편이에요'] },
+    { q:'우리 기관에서 가장 바꾸고 싶은 업무 한 가지', text:true },
+    { q:'이번 교육에 기대하는 점', text:true }
+  ],
+  D2: [
+    { q:'지금 AI를 업무에 얼마나 쓰나요?', opts:FREQ },
+    { q:'웹앱이나 코딩을 해본 적 있나요?', opts:['직접 만들어 봤어요','따라 해봤어요','처음이에요'] },
+    { q:'가장 줄이고 싶은 반복 업무는?', opts:['문서·보고서','신청·접수 관리','일정·출결 관리','통계·자료 정리','기타'] },
+    { q:'만들어 보고 싶은 업무 도구', text:true },
+    { q:'이번 교육에 기대하는 점', text:true }
+  ],
+  D3: [
+    { q:'지금 AI를 업무에 얼마나 쓰나요?', opts:FREQ },
+    { q:'주로 써본 AI는?', opts:['ChatGPT','다른 AI(Gemini, Claude 등)','아직 안 써봤어요'] },
+    { q:'AI로 가장 해보고 싶은 업무는?', opts:['행정 문서','상담·사례관리 기록','홍보물·SNS','자료 분석','기타'] },
+    { q:'AI를 쓸 때 가장 막히는 점', text:true },
+    { q:'이번 교육에 기대하는 점', text:true }
+  ]
+};
+const answers = { D1:{}, D2:{}, D3:{} };
+
+function renderSurvey(){
+  $('surveyBox').innerHTML = COURSES.filter(c => selected.has(c.code)).map(c => `
+    <div class="sv-course">
+      <div class="sec-title"><img src="${c.lecturers[0].img}" alt="">${c.date} ${esc(c.title)}</div>
+      ${SURVEY[c.code].map((s,i) => {
+        const k = 'q'+(i+1), cur = answers[c.code][k] || '';
+        if (s.text) return `<div class="sv-q"><b>${i+1}. ${s.q} <span style="color:var(--sub);font-weight:500;font-size:13px">(선택)</span></b>
+          <input type="text" maxlength="100" data-c="${c.code}" data-k="${k}" value="${esc(cur)}" placeholder="한 줄이면 충분해요"></div>`;
+        return `<div class="sv-q"><b>${i+1}. ${s.q} <em>*</em></b><div class="chips">${s.opts.map(o =>
+          `<label><input type="radio" name="${c.code}_${k}" value="${esc(o)}" data-c="${c.code}" data-k="${k}" ${cur===o?'checked':''}>${esc(o)}</label>`).join('')}</div></div>`;
+      }).join('')}
+    </div>`).join('');
+  $('surveyBox').querySelectorAll('input').forEach(el => {
+    const save = () => { answers[el.dataset.c][el.dataset.k] = el.value.trim(); };
+    el.addEventListener(el.type === 'radio' ? 'change' : 'input', save);
+  });
+}
+function checkQ(){
+  for (const c of COURSES) {
+    if (!selected.has(c.code)) continue;
+    for (let i = 0; i < SURVEY[c.code].length; i++) {
+      const s = SURVEY[c.code][i];
+      if (!s.text && !answers[c.code]['q'+(i+1)]) return `${c.date} 과정 ${i+1}번 질문에 답해 주세요.`;
+    }
+  }
+  return '';
+}
 
 /* ===== 상태 ===== */
 let step = 1, selected = new Set(), status = null, submitting = false;
@@ -334,14 +411,16 @@ function renderCourses(){
 
 function needsPrep(){ return selected.has('D2') || selected.has('D3'); }
 
+const STEPS = ['s1','sQ','s2','s3','s4'];
 function show(n){
   step = n;
-  ['s1','s2','s3','s4'].forEach((id,i) => $(id).classList.toggle('hidden', i+1 !== n));
+  STEPS.forEach((id,i) => $(id).classList.toggle('hidden', i+1 !== n));
   document.querySelectorAll('#stepper div').forEach(d => d.classList.toggle('on', +d.dataset.s <= n));
   $('prevBtn').classList.toggle('hidden', n === 1);
-  $('nextBtn').textContent = n === 4 ? '신청하기' : '다음';
-  if (n === 3) { $('prepD2').classList.toggle('hidden', !selected.has('D2')); $('prepD3').classList.toggle('hidden', !selected.has('D3')); }
-  if (n === 4) renderSummary();
+  $('nextBtn').textContent = n === 5 ? '신청하기' : '다음';
+  if (n === 2) renderSurvey();
+  if (n === 4) { $('prepD2').classList.toggle('hidden', !selected.has('D2')); $('prepD3').classList.toggle('hidden', !selected.has('D3')); }
+  if (n === 5) renderSummary();
   updateNextState();
   window.scrollTo({top: document.querySelector('.stepper').offsetTop - 10, behavior:'smooth'});
 }
@@ -375,7 +454,7 @@ function check3(){
 function updateNextState(){
   const closed = status && status.state && status.state !== 'open';
   if (step === 1) $('nextBtn').disabled = selected.size === 0;
-  else if (step === 4) $('nextBtn').disabled = submitting || closed;
+  else if (step === 5) $('nextBtn').disabled = submitting || closed;
   else $('nextBtn').disabled = false;
   $('gptNo').classList.toggle('hidden', gpt() !== '아니오');
 }
@@ -391,17 +470,18 @@ function renderSummary(){
     `<tr class="total"><td>합계 (${selected.size}개 과정 · 연회비 ${member()})</td><td>${won(fee*selected.size)}</td></tr>`;
 }
 
-$('prevBtn').onclick = () => { let n = step - 1; if (n === 3 && !needsPrep()) n = 2; show(n); };
+$('prevBtn').onclick = () => { let n = step - 1; if (n === 4 && !needsPrep()) n = 3; show(n); };
 $('nextBtn').onclick = () => {
   if (step === 1) return show(2);
-  if (step === 2) { const e = check2(); $('err2').textContent = e; if (e) return; return show(needsPrep() ? 3 : 4); }
-  if (step === 3) { const e = check3(); $('err3').textContent = e; if (e) return; return show(4); }
-  if (step === 4) submit();
+  if (step === 2) { const e = checkQ(); $('errQ').textContent = e; if (e) return; return show(3); }
+  if (step === 3) { const e = check2(); $('err2').textContent = e; if (e) return; return show(needsPrep() ? 4 : 5); }
+  if (step === 4) { const e = check3(); $('err3').textContent = e; if (e) return; return show(5); }
+  if (step === 5) submit();
 };
 document.addEventListener('change', updateNextState);
 $('dropD2').onclick = () => {
   selected.delete('D2'); renderCourses(); $('err3').textContent = '';
-  if (selected.size === 0) { show(1); } else { show(needsPrep() ? 3 : 4); }
+  if (selected.size === 0) { show(1); } else { show(needsPrep() ? 4 : 5); }
 };
 $('phone').addEventListener('input', e => {
   const d = e.target.value.replace(/\D/g,'').slice(0,11);
@@ -418,7 +498,8 @@ async function submit(){
     name: val('name'), birth: val('birth'), phone: val('phone'), email: val('email'),
     org: val('org'), position: val('position'), member: member(),
     gptPaid: gpt(), d2Google: $('d2Google').checked, d2Laptop: $('d2Laptop').checked, d3Laptop: $('d3Laptop').checked,
-    consent: $('consent').checked
+    consent: $('consent').checked,
+    survey: answers
   };
   try {
     const res = await fetch(CONFIG.API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
@@ -433,7 +514,7 @@ async function submit(){
 
 function done(results, p){
   $('stepper').classList.add('hidden'); $('nav').classList.add('hidden');
-  ['s1','s2','s3','s4'].forEach(id => $(id).classList.add('hidden'));
+  STEPS.forEach(id => $(id).classList.add('hidden'));
   $('sDone').classList.remove('hidden');
   const byCode = Object.fromEntries(COURSES.map(c=>[c.code,c]));
   $('resList').innerHTML = results.map(r => {
