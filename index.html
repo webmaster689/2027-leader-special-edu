@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>역량강화교육 신청 | AI 시대, 복지기관은 어떻게 일할까?</title>
-<meta name="description" content="2027 사회복지사 역량강화교육 「AI 시대, 복지기관은 어떻게 일할까?」 온라인 신청">
-<meta property="og:title" content="2027 사회복지사 역량강화교육 신청">
-<meta property="og:description" content="AI 시대, 복지기관은 어떻게 일할까? · 2/18 · 2/25 · 2/26 · 부산사회복지종합센터">
+<title>2027 부산 사회복지사 역량강화교육 신청 | AI시대 우리 기관은 어디로 가야할까?</title>
+<meta name="description" content="2027 부산 사회복지사 역량강화교육 「AI시대 우리 기관은 어디로 가야할까?」 온라인 신청">
+<meta property="og:title" content="2027 부산 사회복지사 역량강화교육 신청">
+<meta property="og:description" content="AI시대 우리 기관은 어디로 가야할까? · 2/18 · 2/25 · 2/26 · 부산사회복지종합센터">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
 :root{
@@ -55,7 +55,9 @@ h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
 .check{margin-left:auto;width:26px;height:26px;border-radius:8px;border:2px solid #c3ccd6;display:grid;place-items:center;flex:none}
 .course.sel .check{background:var(--green);border-color:var(--green)}
 .course.sel .check::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
-.c-title{font-size:17px;font-weight:800;margin:10px 0 2px}
+.c-title{font-size:17px;font-weight:800;margin:6px 0 2px}
+.level{display:inline-block;margin-top:10px;background:var(--navy);color:#fff;font-weight:800;font-size:14px;padding:6px 12px;border-radius:8px;letter-spacing:-.01em}
+.course[data-code=D1] .level{background:#E8590C}
 .c-meta{color:var(--sub);font-size:13.5px}
 .lecturer{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
 .lecturer img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;background:#eee}
@@ -127,8 +129,8 @@ footer img{height:30px;opacity:.9}
 
 <header class="hero">
   <div class="wrap">
-    <span class="kicker">2027 사회복지사 역량강화교육</span>
-    <h1>AI 시대,<br>복지기관은 어떻게 일할까?</h1>
+    <span class="kicker">2027 부산 사회복지사 역량강화교육</span>
+    <h1>AI시대<br>우리 기관은 어디로 가야할까?</h1>
     <p>우리 기관, 3년 뒤에도 이렇게 일할까요? 과정은 원하는 만큼 골라 신청할 수 있어요.</p>
     <div class="facts">
       <div class="fact"><b>신청 기간</b><span id="periodText">1. 25.(월) ~ 2. 5.(금)</span></div>
@@ -263,7 +265,7 @@ const CONFIG = {
 
 const COURSES = [
   { code:'D1', date:'2.18.(목)', title:'우리 기관, 3년 뒤에도 이렇게 일할까요?', room:'203호(대강당)', time:'10:00~18:00 (7시간)',
-    target:'최고관리자 및 관심 있는 부산 지역 사회복지사', badges:[],
+    target:'최고관리자 및 중간관리자 대상', level:'최고관리자·중간관리자 대상', badges:[],
     lecturers:[
       { img:'img/jsh.jpg', name:'정수홍', role:'부민노인복지관 관장', topic:'AI 시대, 기관의 방향과 리더의 역할', time:'10:00~12:00',
         items:['디지털 전환(DX) 및 AI 전환(AX)의 이해','문제 중심의 기술 도입과 업무방식 재설계','리더의 판단과 책임 및 조직 운영 기준 설정','구성원의 학습과 성장을 지원하는 리더십','AI 시대 사회복지사의 전문성과 역할'] },
@@ -272,14 +274,14 @@ const COURSES = [
     ],
     note:'2월 18일 과정은 정수홍 관장님과 양원석 소장님의 강의를 모두 포함합니다.' },
   { code:'D2', date:'2.25.(목)', title:'나만의 업무 도구로 줄이는 반복 업무', room:'310호(전산교육실)', time:'09:00~18:00 (8시간)',
-    target:'바이브코딩 중·고급반', badges:['노트북 필수','ChatGPT 유료 필수'],
+    target:'AI 교육 중·고급반 · 바이브코딩 및 실제 사용 가능한 웹앱 만들어가기', level:'AI 교육 중·고급반', badges:['노트북 필수','ChatGPT 유료 필수'],
     lecturers:[
       { img:'img/kjw.jpg', name:'김종원', role:'소셜프리즘 대표', topic:'구글 AI 스튜디오로 업무용 앱 만들기', time:'09:00~18:00',
         items:['바이브코딩의 개념 및 업무 활용','Google AI Studio 기능 및 프롬프트 작성','HTML·JavaScript 기반 업무용 앱 제작','앱 기능 확장, 오류 수정 및 디자인 개선','업무 맞춤형 앱 제작 및 개별 코칭','완성 앱 실행·저장·공유 및 실무 적용'] }
     ],
     warn:true },
   { code:'D3', date:'2.26.(금)', title:'AI, 오늘 내 업무에 써봅니다', room:'310호(전산교육실)', time:'09:00~18:00 (8시간)',
-    target:'AI 실무 초급반 · 실무자 및 관심 있는 부산 지역 사회복지사', badges:['노트북 필수'],
+    target:'AI 교육 초·중급반 · 실무자 및 관심 있는 부산 지역 사회복지사', level:'AI 교육 초·중급반', badges:['노트북 필수'],
     lecturers:[
       { img:'img/kgt.jpg', name:'김근태', role:'비영리마케팅연구소 복지꿀팁 대표', topic:'행정 문서 작성·사례관리·홍보 콘텐츠 실습', time:'09:00~18:00',
         items:['생성형 AI 기초 및 프롬프트 작성','보고서·회의록·공문 등 행정 문서 작성','상담기록 및 사례관리 문서 작성','욕구조사·만족도 데이터 분석 및 시각화','개인정보 보호 및 AI 윤리','SNS·카드뉴스·홍보 이미지 제작','숏폼 콘텐츠 기획 및 업무용 GPT 활용'] }
@@ -315,7 +317,7 @@ function renderCourses(){
     return `
     <div class="course ${selected.has(c.code)?'sel':''}" data-code="${c.code}" role="checkbox" aria-checked="${selected.has(c.code)}" tabindex="0">
       <div class="c-top"><span class="date">${c.date}</span>${c.badges.map(b=>`<span class="badge lap">${b}</span>`).join('')}${seat}<span class="check"></span></div>
-      <div class="c-title">${c.title}</div>
+      ${c.level?`<div class="level">${c.level}</div>`:''}<div class="c-title">${c.title}</div>
       <div class="c-meta">${c.time} · ${c.room}<br>${c.target}</div>
       ${lec}
       ${c.note?`<div class="alert gray">${c.note}</div>`:''}
