@@ -342,7 +342,10 @@ function doPost(e) {
         String(d.email).trim(), String(d.org).trim(), String(d.position).trim(), member ? '납부' : '미납', fee];
       if (c.code === 'D2') row = row.concat(['예', '예', '예']);
       if (c.code === 'D3') row = row.concat(['예']);
-      row = row.concat(['동의', false, false, '', '', '', '', '', '', '', '']);
+      // 꼬리 열은 TAIL_HEADERS 개수에 맞춰 채움 (개인정보 동의, 입금확인, 수료, 나머지는 빈칸)
+      TAIL_HEADERS.forEach(function (hname) {
+        row.push(hname === '개인정보 동의' ? '동의' : (hname === '입금확인' || hname === '수료') ? false : '');
+      });
       var sv = (d.survey && d.survey[c.code]) || {};
       for (var qi = 1; qi <= SURVEY_HEADERS[c.code].length; qi++) row.push(String(sv['q' + qi] || '').slice(0, 300));
       var newRow = lastDataRow_(sh) + 1;
