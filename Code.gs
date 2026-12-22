@@ -734,7 +734,7 @@ function sendCertMails() {
 
 
 /* ───────────── 영수증 (무통장입금) ───────────── */
-var RCPT_SEAL_B64 = ''; // 협회 직인 — 보안상 공개 저장소에는 비워 두고 Apps Script 안에만 넣어 둠
+var RCPT_SEAL_NAME = '협회직인.png'; // 협회 직인 이미지는 공개 저장소에 두지 않고 드라이브 '영수증' 폴더에 이 이름으로 넣어 둠
 
 /** 설정 B22 주소가 내 계정의 '다른 주소로 보내기'에 등록돼 있으면 그 주소로, 아니면 내 계정으로 보냄 */
 function sendMail_(to, subject, html, attachments) {
@@ -826,10 +826,8 @@ function buildReceiptTemplate() {
 
   var lw = 250, lh = lw * 120 / 1012, lx = (W - lw) / 2 - 12, ly = 318;
   slide.insertImage(certAsset_('rcpt_logo.png'), lx, ly, lw, lh);
-  if (RCPT_SEAL_B64) {
-    var seal = Utilities.newBlob(Utilities.base64Decode(RCPT_SEAL_B64), 'image/png', 'seal.png');
-    slide.insertImage(seal, lx + lw - 26, ly - 14, 56, 56 * 79 / 82);
-  }
+  var sealIt = root.getFilesByName(RCPT_SEAL_NAME);
+  if (sealIt.hasNext()) slide.insertImage(sealIt.next().getBlob(), lx + lw - 26, ly - 14, 56, 56 * 79 / 82);
   deck.saveAndClose();
   p.setProperty('RCPT_TEMPLATE_ID', id);
   var st = ss.getSheetByName(SETTINGS);
@@ -841,7 +839,7 @@ function buildReceiptTemplate() {
     st.getRange('A27:B27').setValues([['입금확인 시 영수증 자동 메일', '켜짐']]);
     st.getRange('B27').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['켜짐', '꺼짐']).build());
   }
-  try { SpreadsheetApp.getUi().alert('영수증 템플릿과 영수증 폴더를 만들었습니다. 설정 탭 B25 링크에서 디자인을 손볼 수 있어요.'); } catch (e) {}
+  try { SpreadsheetApp.getUi().alert('영수증 템플릿과 영수증 폴더를 만들었습니다. 설정 탭 B25 링크에서 디자인을 손볼 수 있어요.' + (root.getFilesByName(RCPT_SEAL_NAME).hasNext() ? '' : '\n\n※ 영수증 폴더에 직인 이미지(' + RCPT_SEAL_NAME + ')가 없어 직인 없이 만들었습니다. 넣은 뒤 다시 실행하세요.')+''); } catch (e) {}
 }
 
 /**
