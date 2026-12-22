@@ -642,11 +642,11 @@ function buildCertTemplate() {
   box('귀하는 본 협회가 주최한 역량강화 및 전문성 증진을 위한 「{{주제}}」 과정을 수료하였으므로 이 증서를 수여합니다.',
     78, 470, W - 156, 90, 16, false, SlidesApp.ParagraphAlignment.JUSTIFIED, 180);
   box('{{발급일}}', 0, 610, W, 30, 16, true, SlidesApp.ParagraphAlignment.CENTER);
-  slide.insertImage(img('cert_logo.png'), 108, 702, 50, 50 * 47 / 78);
-  box('부산광역시사회복지사협회장  윤 해 복', 162, 696, 380, 40, 18, true);
+  slide.insertImage(img('cert_logo.png'), 92, 702, 50, 50 * 47 / 78);
+  box('부산광역시사회복지사협회장  윤 해 복', 146, 696, 380, 40, 18, true);
   if (SEAL_B64) {
     var seal = Utilities.newBlob(Utilities.base64Decode(SEAL_B64), 'image/png', 'seal.png');
-    slide.insertImage(seal, 448, 682, 66, 66 * 100 / 97);
+    slide.insertImage(seal, 476, 682, 64, 64 * 100 / 97); // '복' 글자가 보이도록 이름 오른쪽 끝에 살짝 걸치게
   }
   deck.saveAndClose();
   p.setProperty('CERT_TEMPLATE_ID', pres.presentationId);
