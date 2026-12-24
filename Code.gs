@@ -43,8 +43,8 @@ var EXTRA_HEADERS = {
   D2: ['ChatGPT 유료 구독', '구글 계정 보유', '노트북·충전기 지참 확인'],
   D3: ['노트북·충전기 지참 확인']
 };
-var TAIL_HEADERS = ['개인정보 동의', '영수증 기관명 희망 시 체크', '입금확인', '수료', '비고', '알림톡_신청', '알림톡_입금', '알림톡_수료', '알림톡_대기',
-  '발급번호', '수료증', '수료증 메일', '영수증', '영수증 메일', '알림톡_설문'];
+var TAIL_HEADERS = ['개인정보 동의', '영수증 기관명 발급 희망 시 체크', '입금확인', '수료', '수강료환불', '비고', '알림톡_신청', '알림톡_입금', '알림톡_수료', '알림톡_대기',
+  '발급번호', '수료증', '수료증 메일', '영수증', '영수증 메일', '알림톡_설문', '알림톡_환불'];
 /** 사전 질문(과정별 최대 5문항) — 웹 신청서의 질문과 순서가 같아야 함 */
 var SURVEY_HEADERS = {
   D1: ['사전Q1 결재 방식', '사전Q2 직원 AI 활용 의지', '사전Q3 새 도구 요청 수용', '사전Q4 바꾸고 싶은 업무', '사전Q5 기대하는 점'],
@@ -57,7 +57,8 @@ var KINDS = {
   wait: { label: '대기접수', logCol: '알림톡_대기', subject: '역량강화교육 대기 접수 안내' },
   paid: { label: '입금완료', logCol: '알림톡_입금', subject: '수강료 입금 완료 안내' },
   done: { label: '수료안내', logCol: '알림톡_수료', subject: '수료증 발송 안내' },
-  survey: { label: '만족도조사', logCol: '알림톡_설문', subject: '교육 만족도 조사 안내' }
+  survey: { label: '만족도조사', logCol: '알림톡_설문', subject: '교육 만족도 조사 안내' },
+  refund: { label: '수강료환불', logCol: '알림톡_환불', subject: '수강 취소 및 환불 안내' }
 };
 
 function headersFor(code) {
@@ -154,11 +155,11 @@ function setup() {
     sh.setColumnWidth(2, 150);
     sh.setColumnWidth(9, 180);
     var rule = SpreadsheetApp.newDataValidation().requireCheckbox().build();
-    [colOf_(c.code, '영수증 기관명 희망 시 체크'), colOf_(c.code, '입금확인'), colOf_(c.code, '수료')].forEach(function (col) {
+    [colOf_(c.code, '영수증 기관명 발급 희망 시 체크'), colOf_(c.code, '입금확인'), colOf_(c.code, '수료'), colOf_(c.code, '수강료환불')].forEach(function (col) {
       sh.getRange(2, col, sh.getMaxRows() - 1, 1).setDataValidation(rule);
       sh.getRange(1, col).setBackground('#16B97A');
     });
-    sh.getRange(1, colOf_(c.code, '영수증 기관명 희망 시 체크')).setNote('영수증을 기관명으로 받기 원하는 경우에만 입금확인보다 먼저 체크하세요. 체크하면 영수증 입금자가 소속기관명으로, 비워 두면 신청자 이름으로 나갑니다.\n(영수증을 보낸 뒤 체크/해제하면 영수증을 다시 만들어 다시 보냅니다)');
+    sh.getRange(1, colOf_(c.code, '영수증 기관명 발급 희망 시 체크')).setNote('영수증을 기관명으로 받기 원하는 경우에만 입금확인보다 먼저 체크하세요. 체크하면 영수증 입금자가 소속기관명으로, 비워 두면 신청자 이름으로 나갑니다.\n(영수증을 보낸 뒤 체크/해제하면 영수증을 다시 만들어 다시 보냅니다)');
   });
   var st = ss.getSheetByName(SETTINGS) || ss.insertSheet(SETTINGS);
   // 기존 설정값(정원·접수기간·발송 스위치)은 유지
@@ -169,7 +170,8 @@ function setup() {
     mailFrom: st.getRange('B22').getValue(),
     alim: st.getRange(14, 2, 6, 1).getValues(),
     rcptAuto: st.getRange('B27').getValue(),
-    surveyCode: st.getRange('B29').getValue()
+    surveyCode: st.getRange('B29').getValue(),
+    refundCode: st.getRange('B32').getValue()
   } : null;
   st.clear();
   st.getRange('A1:Z100').clearDataValidations();
@@ -190,7 +192,7 @@ function setup() {
   st.getRange(9, 1, 3, 1).setValues([
     ['※ 정원은 D열 숫자를 바꾸면 바로 반영됩니다.'],
     ['※ 접수 기간 밖에는 신청이 막힙니다. 테스트할 때는 접수 시작을 지금보다 이전 시각으로 바꾸세요.'],
-    ['※ 확정자가 취소하면 상태를 "취소"로 바꾸고, 대기 1번에게 연락한 뒤 상태를 "확정"으로 바꿔 주세요.']
+    ['※ 환불할 사람은 "수강료환불"을 체크하세요. 상태가 "취소"로 바뀌고 환불 안내 알림톡이 나가며, 대기 1번이 자동으로 확정되어 신청완료 알림톡을 받습니다.']
   ]);
   st.getRange(13, 1, 8, 2).setValues([
     ['알림톡 발송', keep && keep.on === '켜짐' ? '켜짐' : '꺼짐'],
@@ -226,6 +228,8 @@ function setup() {
   ]);
   st.getRange('A29:A30').setFontWeight('bold');
   st.getRange('A31').setValue('※ 각 교육일 17:00에 그 과정 확정자에게 만족도조사 알림톡이 자동 발송됩니다. (메뉴 [만족도] > 예약 발송 설정)');
+  st.getRange(32, 1, 1, 2).setValues([['환불안내 템플릿 코드', (keep && keep.refundCode) || '']]);
+  st.getRange('A32').setFontWeight('bold');
   setupSurveySheets_(ss);
   var p = PropertiesService.getScriptProperties();
   if (p.getProperty('CERT_TEMPLATE_ID')) st.getRange('B23').setValue('https://docs.google.com/presentation/d/' + p.getProperty('CERT_TEMPLATE_ID') + '/edit');
@@ -260,7 +264,7 @@ function readAlimCfg_() {
   var v = st.getRange(13, 2, 7, 1).getValues().map(function (r) { return String(r[0]).trim(); });
   return {
     on: v[0] === '켜짐',
-    codes: { apply: v[1], wait: v[2], paid: v[3], done: v[4], survey: String(st.getRange('B29').getValue()).trim() },
+    codes: { apply: v[1], wait: v[2], paid: v[3], done: v[4], survey: String(st.getRange('B29').getValue()).trim(), refund: String(st.getRange('B32').getValue()).trim() },
     callback: v[5].replace(/\D/g, ''),
     failTo: v[6]
   };
@@ -371,7 +375,7 @@ function doPost(e) {
       if (c.code === 'D3') row = row.concat(['예']);
       // 꼬리 열은 TAIL_HEADERS 개수에 맞춰 채움 (개인정보 동의, 입금확인, 수료, 나머지는 빈칸)
       TAIL_HEADERS.forEach(function (hname) {
-        row.push(hname === '개인정보 동의' ? '동의' : (hname === '입금확인' || hname === '수료' || hname === '영수증 기관명 희망 시 체크') ? false : '');
+        row.push(hname === '개인정보 동의' ? '동의' : (hname === '입금확인' || hname === '수료' || hname === '수강료환불' || hname === '영수증 기관명 발급 희망 시 체크') ? false : '');
       });
       var sv = (d.survey && d.survey[c.code]) || {};
       for (var qi = 1; qi <= SURVEY_HEADERS[c.code].length; qi++) row.push(String(sv['q' + qi] || '').slice(0, 300));
@@ -430,9 +434,27 @@ function onSheetEdit(e) {
       if (String(sh.getRange(rr, 3).getValue()).trim() === '확정') promoted.push({ sheet: sh, row: rr, code: c.code });
     }
     notifyRows_('apply', promoted);
+    var cancelled = false;
+    for (var rc = Math.max(r0, 2); rc < r0 + nr; rc++) if (String(sh.getRange(rc, 3).getValue()).trim() === '취소') cancelled = true;
+    if (cancelled) promoteWaitlist_(sh, c);
+  }
+  // 수강료환불 체크: 상태 '취소' → 환불 안내 알림톡 → 대기 1번 자동 확정 + 신청완료 알림톡
+  var colRefund = colOf_(c.code, '수강료환불');
+  if (colRefund >= c0 && colRefund <= c0 + nc - 1) {
+    var refunds = [];
+    for (var rf = Math.max(r0, 2); rf < r0 + nr; rf++) {
+      if (sh.getRange(rf, colRefund).getValue() !== true) continue;
+      sh.getRange(rf, 3).setValue('취소');
+      sh.getRange(rf, 4).clearContent();
+      refunds.push({ sheet: sh, row: rf, code: c.code });
+    }
+    if (refunds.length) {
+      notifyRows_('refund', refunds);
+      promoteWaitlist_(sh, c);
+    }
   }
   // 입금자 기관명 체크/해제: 이미 영수증을 만든 행이면 지우고 다시 만들어 다시 보냄
-  var colOrg = colOf_(c.code, '영수증 기관명 희망 시 체크');
+  var colOrg = colOf_(c.code, '영수증 기관명 발급 희망 시 체크');
   if (colOrg >= c0 && colOrg <= c0 + nc - 1) {
     var redo = [];
     var colR = colOf_(c.code, '영수증'), colRM = colOf_(c.code, '영수증 메일');
@@ -924,7 +946,7 @@ function makeReceipts_(targets, mail) {
         var copy = tmpl.makeCopy('tmp_rcpt_' + name, DriveApp.getRootFolder());
         var deck = SlidesApp.openById(copy.getId());
         var rep = {
-          '{{입금자}}': get('영수증 기관명 희망 시 체크') === true && org ? org : name,
+          '{{입금자}}': get('영수증 기관명 발급 희망 시 체크') === true && org ? org : name,
           '{{금액}}': '₩' + String(fee).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원(금' + korAmount_(fee) + '원정)',
           '{{내역}}': c.rcptItem,
           '{{영수일}}': Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy. M. d.')
@@ -1082,3 +1104,32 @@ function sendSurveyD3() { sendSurvey_('D3'); }
 function sendSurveyAutoD1() { sendSurvey_('D1', true); }
 function sendSurveyAutoD2() { sendSurvey_('D2', true); }
 function sendSurveyAutoD3() { sendSurvey_('D3', true); }
+
+
+/* ───────────── 취소·환불 시 대기자 자동 확정 ───────────── */
+/** 정원에 빈자리가 있으면 대기순번이 빠른 사람부터 '확정'으로 올리고 신청완료 알림톡 발송, 남은 대기순번 재정렬 */
+function promoteWaitlist_(sh, c) {
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (e) { return; }
+  var promoted = [];
+  try {
+    var cap = readSettings_(SpreadsheetApp.getActiveSpreadsheet()).caps[c.code];
+    var last = lastDataRow_(sh);
+    if (last < 2) return;
+    var v = sh.getRange(2, 1, last - 1, 4).getValues();
+    var confirmed = v.filter(function (r) { return r[2] === '확정'; }).length;
+    var waits = [];
+    v.forEach(function (r, i) { if (r[2] === '대기') waits.push({ row: i + 2, no: Number(r[3]) || 9999, i: i }); });
+    waits.sort(function (a, b) { return a.no - b.no || a.i - b.i; });
+    while (confirmed < cap && waits.length) {
+      var w = waits.shift();
+      sh.getRange(w.row, 3, 1, 2).setValues([['확정', '']]);
+      promoted.push({ sheet: sh, row: w.row, code: c.code });
+      confirmed++;
+    }
+    waits.forEach(function (w, k) { sh.getRange(w.row, 4).setValue(k + 1); });
+  } finally {
+    lock.releaseLock();
+  }
+  if (promoted.length) notifyRows_('apply', promoted);
+}
