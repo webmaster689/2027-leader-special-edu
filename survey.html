@@ -59,6 +59,20 @@ textarea:focus{outline:none;border-color:var(--green)}
 .done{text-align:center;padding:40px 20px}
 .done .ok{width:64px;height:64px;border-radius:50%;background:var(--green);margin:0 auto 14px;display:grid;place-items:center}
 .done .ok::after{content:"";width:16px;height:28px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg) translate(-2px,-3px)}
+.pick{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px;margin-top:10px;cursor:pointer}
+.pick:hover{border-color:var(--green)}
+.cbox .d{font-weight:800;color:var(--navy);font-size:15px}
+.cbox .tt{font-weight:800;font-size:17px;margin:2px 0 8px;line-height:1.35}
+.faces{display:flex;gap:12px;flex-wrap:wrap}
+.face{display:flex;align-items:center;gap:10px}
+.face img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#eee;flex:none}
+.face b{font-size:15px;display:block}
+.face small{color:var(--sub);font-size:12.5px;display:block;line-height:1.3}
+.mine{border:2px solid var(--green);background:#FAFEFC;border-radius:14px;padding:14px}
+.mine .lab{font-size:12.5px;font-weight:800;color:#0b7a50;margin-bottom:4px}
+.change{background:none;border:0;color:var(--navy2);text-decoration:underline;font-size:13px;cursor:pointer;padding:0;margin-top:8px}
+.tutor .face{margin-bottom:6px}
+.tutor .face img{width:64px;height:64px}
 footer{color:var(--sub);font-size:12.5px;text-align:center;padding:16px 0 40px}
 </style>
 </head>
@@ -67,37 +81,47 @@ footer{color:var(--sub);font-size:12.5px;text-align:center;padding:16px 0 40px}
   <span class="kicker">2027 부산 사회복지사 역량강화교육</span>
   <h1>교육 만족도 조사</h1>
   <p>교육에 함께해 주셔서 감사합니다. 본 설문은 <b>무기명</b>으로 진행되며, 응답은 향후 교육과정 개선을 위한 기초자료로만 활용됩니다.</p>
-  <div class="chips"><span>약 3분</span><span>무기명</span><span>복수 과정 수강자도 1회만 제출</span></div>
+  <div class="chips"><span>약 3분</span><span>무기명</span><span>수강한 강의만 응답</span></div>
 </div></header>
 
 <main class="wrap" id="app">
-  <div class="progress"><div class="bar"><i id="pbar"></i></div><small id="ptext">0%</small></div>
-
-  <section class="card" id="sec1">
-    <div class="sec">PART 1</div><h2>응답자 정보</h2>
-    <div id="demo"></div>
+  <section class="card" id="choose" hidden>
+    <div class="sec">시작하기</div><h2>수강하신 과정을 선택해 주세요</h2>
+    <p class="hint">들으신 강의의 만족도만 응답하시면 됩니다.</p>
+    <div id="pickList"></div>
   </section>
 
-  <section class="card" id="sec2">
-    <div class="sec">PART 2</div><h2>교육 운영 만족도</h2>
-    <p class="hint">교육 운영 전반에 대해 응답해 주세요.</p>
-    <div id="ops"></div>
-  </section>
+  <div id="form" hidden>
+    <div class="progress"><div class="bar"><i id="pbar"></i></div><small id="ptext">0%</small></div>
 
-  <section class="card" id="sec3">
-    <div class="sec">PART 3</div><h2>수강 과정 및 강사·강의 만족도</h2>
-    <p class="hint">각 교육일자별 수강 여부를 선택해 주세요. 수강하신 과정의 평가 문항만 표시됩니다.</p>
-    <div id="courses"></div>
-  </section>
+    <section class="card"><div class="mine cbox" id="mine"></div></section>
 
-  <section class="card" id="sec5">
-    <div class="sec">PART 4</div><h2>기타 의견 및 교육 수요조사</h2>
-    <p class="hint">향후 교육 기획 및 운영 개선을 위한 의견을 자유롭게 작성해 주세요. (선택)</p>
-    <div id="open"></div>
-  </section>
+    <section class="card" id="sec1">
+      <div class="sec">PART 1</div><h2>응답자 정보</h2>
+      <div id="demo"></div>
+    </section>
 
-  <p class="err" id="err"></p>
-  <button class="submit" id="submit">설문 제출하기</button>
+    <section class="card" id="sec2">
+      <div class="sec">PART 2</div><h2>교육 운영 만족도</h2>
+      <p class="hint">교육 운영 전반에 대해 응답해 주세요.</p>
+      <div id="ops"></div>
+    </section>
+
+    <section class="card" id="sec3">
+      <div class="sec">PART 3</div><h2>강사 및 강의 만족도</h2>
+      <p class="hint">수강하신 강의에 대해 응답해 주세요.</p>
+      <div id="tutors"></div>
+    </section>
+
+    <section class="card" id="sec5">
+      <div class="sec">PART 4</div><h2>기타 의견 및 교육 수요조사</h2>
+      <p class="hint">향후 교육 기획 및 운영 개선을 위한 의견을 자유롭게 작성해 주세요. (선택)</p>
+      <div id="open"></div>
+    </section>
+
+    <p class="err" id="err"></p>
+    <button class="submit" id="submit">설문 제출하기</button>
+  </div>
 </main>
 <footer>부산광역시사회복지사협회 · ☎ 051-507-1285</footer>
 
@@ -119,21 +143,23 @@ const ITEMS = ['강의에 대해 전반적으로 만족한다.','강의는 해�
   '강사의 강의내용 전달능력이 적절하였다.','강사는 교육내용에 대한 전문성을 갖추고 있었다.','강사와 교육생 간 의사소통이 적절하였다.'];
 const ITEM_SCALE = ['전혀\n그렇지 않다','그렇지\n않다','보통\n이다','그렇다','매우\n그렇다'];
 const COURSES = [
-  { code:'D1', date:'2027-02-18', d:'2. 18.(목) 기관장 과정', title:'「변화하는 시대, 우리 기관의 내일을 설계하다」',
-    tutors:[['정수홍','AI 시대, 기관의 방향과 리더의 역할'],['양원석','사회복지실천 패러다임 변화']] },
-  { code:'D2', date:'2027-02-25', d:'2. 25.(목) 중·고급 과정', title:'「나만의 업무 도구로 줄이는 반복 업무」',
-    tutors:[['김종원','나만의 업무 도구로 줄이는 반복 업무']] },
-  { code:'D3', date:'2027-02-26', d:'2. 26.(금) 초급 과정', title:'「오늘 배워 내일 바로 쓰는 AI」',
-    tutors:[['김근태','오늘 배워 내일 바로 쓰는 AI']] }
+  { code:'D1', date:'2027-02-18', d:'2. 18.(목) 기관장 과정', title:'변화하는 시대, 우리 기관의 내일을 설계하다',
+    tutors:[['정수홍','AI 시대, 기관의 방향과 리더의 역할','img/jsh.jpg'],['양원석','사회복지실천 패러다임 변화','img/yws.jpg']] },
+  { code:'D2', date:'2027-02-25', d:'2. 25.(목) 중·고급 과정', title:'나만의 업무 도구로 줄이는 반복 업무',
+    tutors:[['김종원','나만의 업무 도구로 줄이는 반복 업무','img/kjw.jpg']] },
+  { code:'D3', date:'2027-02-26', d:'2. 26.(금) 초급 과정', title:'오늘 배워 내일 바로 쓰는 AI',
+    tutors:[['김근태','오늘 배워 내일 바로 쓰는 AI','img/kgt.jpg']] }
 ];
 const OPEN = ['1. 이번 교육에서 가장 유익했던 내용은 무엇입니까?','2. 이번 교육에서 아쉬웠던 점이나 개선이 필요한 사항은 무엇입니까?',
   '3. 이번 교육을 통해 배운 내용 중 실제 현장에 적용해 보고 싶은 것은 무엇입니까?','4. 향후 역량강화교육에서 다루었으면 하는 교육 주제 또는 내용이 있다면 자유롭게 작성해 주십시오.'];
 
-const st = { demo: Array(DEMO.length).fill(''), ops: Array(OPS.length).fill(0), attend: {}, ratings: {} };
-COURSES.forEach(c => { st.attend[c.code] = null; st.ratings[c.code] = c.tutors.map(() => Array(ITEMS.length).fill(0)); });
+let course = null;
+const st = { demo: Array(DEMO.length).fill(''), ops: Array(OPS.length).fill(0), ratings: [] };
 const $ = s => document.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-const esc = s => String(s).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const esc = s => String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const facesHTML = c => '<div class="faces">' + c.tutors.map(t => '<div class="face"><img src="' + t[2] + '" alt="' + esc(t[0]) + ' 강사"><div><b>' + esc(t[0]) + ' 강사님</b><small>' + esc(t[1]) + '</small></div></div>').join('') + '</div>';
+const courseHTML = c => '<div class="d">' + esc(c.d) + '</div><div class="tt">「' + esc(c.title) + '」</div>' + facesHTML(c);
 
 function optRow(list, cur, onPick, scale) {
   const box = el('div', scale ? 'scale' : 'opts');
@@ -145,6 +171,25 @@ function optRow(list, cur, onPick, scale) {
     box.appendChild(b);
   });
   return box;
+}
+function showChooser() {
+  $('#form').hidden = true; $('#choose').hidden = false;
+  const list = $('#pickList'); list.innerHTML = '';
+  COURSES.forEach(c => {
+    const b = el('button', 'pick cbox', courseHTML(c)); b.type = 'button';
+    b.onclick = () => start(c.code);
+    list.appendChild(b);
+  });
+}
+function start(code) {
+  course = COURSES.find(c => c.code === code);
+  st.ratings = course.tutors.map(() => Array(ITEMS.length).fill(0));
+  $('#choose').hidden = true; $('#form').hidden = false;
+  $('#mine').innerHTML = '<div class="lab">내가 수강한 과정</div>' + courseHTML(course);
+  const ch = el('button', 'change', '다른 과정을 수강하셨나요? 과정 바꾸기'); ch.type = 'button';
+  ch.onclick = () => { showChooser(); window.scrollTo(0, 0); };
+  $('#mine').appendChild(ch);
+  render(); window.scrollTo(0, 0);
 }
 function render() {
   const demo = $('#demo'); demo.innerHTML = '';
@@ -161,7 +206,18 @@ function render() {
     q.appendChild(optRow(OPS_SCALE, st.ops[i], v => st.ops[i] = v, true));
     ops.appendChild(q);
   });
-  renderCourses();
+  const tw = $('#tutors'); tw.innerHTML = '';
+  course.tutors.forEach((tu, ti) => {
+    const w = el('div', 'tutor');
+    w.appendChild(el('div', 'face', '<img src="' + tu[2] + '" alt="' + esc(tu[0]) + ' 강사"><div><b>' + (course.tutors.length > 1 ? (ti ? '나-2. ' : '나-1. ') : '') + esc(tu[0]) + ' 강사님</b><small>' + esc(tu[1]) + '</small></div>'));
+    ITEMS.forEach((it, ii) => {
+      const iq = el('div', 'q'); iq.id = 'r' + ti + '_' + ii;
+      iq.appendChild(el('div', 't', esc(it) + '<em>*</em>'));
+      iq.appendChild(optRow(ITEM_SCALE, st.ratings[ti][ii], v => st.ratings[ti][ii] = v, true));
+      w.appendChild(iq);
+    });
+    tw.appendChild(w);
+  });
   const open = $('#open'); open.innerHTML = '';
   OPEN.forEach((t, i) => {
     const q = el('div', 'q');
@@ -171,56 +227,24 @@ function render() {
   });
   progress();
 }
-function renderCourses() {
-  const box = $('#courses'); box.innerHTML = '';
-  COURSES.forEach(c => {
-    const a = el('div', 'attend' + (st.attend[c.code] === true ? ' yes' : ''));
-    const q = el('div', 'q'); q.id = 'att' + c.code; q.style.padding = '0';
-    q.appendChild(el('div', 'd', esc(c.d)));
-    q.appendChild(el('div', 'tt', esc(c.title)));
-    q.appendChild(el('div', 'who', c.tutors.map(t => t[0] + ' 강사님: ' + t[1]).join('\n')));
-    const t = el('div', 't', '수강하셨습니까?<em>*</em>'); t.style.margin = '10px 0 8px'; q.appendChild(t);
-    q.appendChild(optRow(['예 (수강함)', '아니오 (수강하지 않음)'], st.attend[c.code] === true ? '예 (수강함)' : st.attend[c.code] === false ? '아니오 (수강하지 않음)' : '',
-      v => { st.attend[c.code] = v.startsWith('예'); renderCourses(); progress(); }));
-    a.appendChild(q);
-    if (st.attend[c.code] === true) {
-      c.tutors.forEach((tu, ti) => {
-        const w = el('div', 'tutor');
-        w.appendChild(el('h3', '', esc(tu[0]) + ' 강사님<small>' + esc(tu[1]) + '</small>'));
-        ITEMS.forEach((it, ii) => {
-          const iq = el('div', 'q'); iq.id = 'r' + c.code + ti + '_' + ii;
-          iq.appendChild(el('div', 't', esc(it) + '<em>*</em>'));
-          iq.appendChild(optRow(ITEM_SCALE, st.ratings[c.code][ti][ii], v => st.ratings[c.code][ti][ii] = v, true));
-          w.appendChild(iq);
-        });
-        a.appendChild(w);
-      });
-    }
-    box.appendChild(a);
-  });
-}
 function required() {
   const list = [];
   st.demo.forEach((v, i) => list.push(['demo' + i, !!v]));
   st.ops.forEach((v, i) => list.push(['ops' + i, v > 0]));
-  COURSES.forEach(c => {
-    list.push(['att' + c.code, st.attend[c.code] !== null]);
-    if (st.attend[c.code] === true) st.ratings[c.code].forEach((arr, ti) => arr.forEach((v, ii) => list.push(['r' + c.code + ti + '_' + ii, v > 0])));
-  });
+  st.ratings.forEach((arr, ti) => arr.forEach((v, ii) => list.push(['r' + ti + '_' + ii, v > 0])));
   return list;
 }
 function progress() {
   const r = required(); const done = r.filter(x => x[1]).length;
-  const pct = Math.round(done / r.length * 100);
-  $('#pbar').style.width = pct + '%'; $('#ptext').textContent = '필수 문항 ' + done + ' / ' + r.length;
+  $('#pbar').style.width = Math.round(done / r.length * 100) + '%'; $('#ptext').textContent = '필수 문항 ' + done + ' / ' + r.length;
 }
-// 오늘(한국 시간)이 교육일이거나 ?c=D1 처럼 들어오면 해당 과정을 '예'로 미리 선택
-(function preset() {
+// 알림톡 링크(?c=D1) 또는 오늘(한국 시간)이 교육일이면 그 과정으로 바로 시작, 아니면 과정 선택부터
+(function init() {
   const p = new URLSearchParams(location.search).get('c');
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-  COURSES.forEach(c => { if (c.code === p || c.date === today) st.attend[c.code] = true; });
+  const c = COURSES.find(x => x.code === p) || COURSES.find(x => x.date === today);
+  if (c) start(c.code); else showChooser();
 })();
-render();
 
 $('#submit').onclick = async () => {
   const miss = required().filter(x => !x[1]);
@@ -231,20 +255,14 @@ $('#submit').onclick = async () => {
     document.getElementById(miss[0][0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
-  if (!COURSES.some(c => st.attend[c.code] === true) && !confirm('수강한 과정이 없다고 선택하셨어요. 이대로 제출할까요?')) return;
-  const payload = {
-    action: 'survey', demo: st.demo, ops: st.ops,
-    attend: Object.fromEntries(COURSES.map(c => [c.code, st.attend[c.code] === true])),
-    ratings: Object.fromEntries(COURSES.filter(c => st.attend[c.code] === true).map(c => [c.code, st.ratings[c.code]])),
-    open: OPEN.map((_, i) => document.getElementById('open' + i).value.trim())
-  };
+  const payload = { action: 'survey', course: course.code, demo: st.demo, ops: st.ops, ratings: st.ratings,
+    open: OPEN.map((_, i) => document.getElementById('open' + i).value.trim()) };
   const btn = $('#submit'); btn.disabled = true; btn.textContent = '제출 중…'; $('#err').textContent = '';
   try {
     const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }).then(r => r.json());
     if (!r.ok) throw new Error(r.error || '제출에 실패했습니다.');
-    try { localStorage.setItem('survey2027_done', r.id); } catch (e) {}
     $('#app').innerHTML = '<section class="card done"><div class="ok"></div><h2>소중한 의견 감사합니다</h2>' +
-      '<p class="hint">응답이 제출되었습니다. 보내주신 의견은 2027년 역량강화교육 개선에 꼭 반영하겠습니다.</p></section>';
+      '<p class="hint">응답이 제출되었습니다. 보내주신 의견은 역량강화교육 개선에 꼭 반영하겠습니다.</p></section>';
     window.scrollTo(0, 0);
   } catch (e) {
     $('#err').textContent = e.message + ' 잠시 후 다시 시도해 주세요.';

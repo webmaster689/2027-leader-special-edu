@@ -15,21 +15,21 @@ var COURSES = [
     prep: '없음',
     subject: '우리 기관, 3년 뒤에도 이렇게 일할까요?', certDate: '2027년 2월 18일(목) 10:00~18:00', issueDate: '2027년 2월 18일',
     rcptItem: '2027 역량강화교육(2.18.) 관리자 과정',
-    surveyAt: [2027, 1, 18, 18, 0], tutors: ['정수홍', '양원석'] },
+    surveyAt: [2027, 1, 18, 17, 0], tutors: ['정수홍', '양원석'] },
   { code: 'D2', sheet: '2일차_0225_김종원', label: '2일차 2/25(목) 김종원', cap: 40,
     title: '[2/25] 나만의 업무 도구로 줄이는 반복 업무 (김종원)',
     when: '2027. 2. 25.(목) 09:00~18:00', place: '부산사회복지종합센터 310호(전산교육실)',
     prep: '개인 노트북, 노트북 충전기, 구글 계정, ChatGPT 유료 계정',
     subject: '나만의 업무 도구로 줄이는 반복 업무', certDate: '2027년 2월 25일(목) 09:00~18:00', issueDate: '2027년 2월 25일',
     rcptItem: '2027 역량강화교육(2.25.) AI 중·고급반',
-    surveyAt: [2027, 1, 25, 18, 0], tutors: ['김종원'] },
+    surveyAt: [2027, 1, 25, 17, 0], tutors: ['김종원'] },
   { code: 'D3', sheet: '3일차_0226_김근태', label: '3일차 2/26(금) 김근태', cap: 40,
     title: '[2/26] 오늘 배워 내일 바로 쓰는 AI (김근태)',
     when: '2027. 2. 26.(금) 09:00~18:00', place: '부산사회복지종합센터 310호(전산교육실)',
     prep: '개인 노트북, 노트북 충전기 (ChatGPT 유료 계정 권장)',
     subject: '오늘 배워 내일 바로 쓰는 AI', certDate: '2027년 2월 26일(금) 09:00~18:00', issueDate: '2027년 2월 26일',
     rcptItem: '2027 역량강화교육(2.26.) AI 초·중급반',
-    surveyAt: [2027, 1, 26, 18, 0], tutors: ['김근태'] }
+    surveyAt: [2027, 1, 26, 17, 0], tutors: ['김근태'] }
 ];
 var FEE_MEMBER = 50000;
 var FEE_NONMEMBER = 100000;
@@ -94,7 +94,7 @@ function onOpen() {
     .addItem('입금확인된 사람 영수증 만들어 메일 보내기(누락분)', 'sendMissingReceipts')
     .addToUi();
   SpreadsheetApp.getUi().createMenu('만족도')
-    .addItem('예약 발송 설정(교육일 18:00)', 'installSurveySchedule')
+    .addItem('예약 발송 설정(교육일 17:00)', 'installSurveySchedule')
     .addItem('예약 상태 확인', 'showSurveySchedule')
     .addSeparator()
     .addItem('2/18 과정 설문 알림톡 지금 보내기', 'sendSurveyD1')
@@ -225,7 +225,7 @@ function setup() {
     ['만족도 설문 주소', SURVEY_URL]
   ]);
   st.getRange('A29:A30').setFontWeight('bold');
-  st.getRange('A31').setValue('※ 각 교육일 18:00에 그 과정 확정자에게 만족도조사 알림톡이 자동 발송됩니다. (메뉴 [만족도] > 예약 발송 설정)');
+  st.getRange('A31').setValue('※ 각 교육일 17:00에 그 과정 확정자에게 만족도조사 알림톡이 자동 발송됩니다. (메뉴 [만족도] > 예약 발송 설정)');
   setupSurveySheets_(ss);
   var p = PropertiesService.getScriptProperties();
   if (p.getProperty('CERT_TEMPLATE_ID')) st.getRange('B23').setValue('https://docs.google.com/presentation/d/' + p.getProperty('CERT_TEMPLATE_ID') + '/edit');
@@ -510,7 +510,8 @@ function notifyRows_(kind, targets) {
       '#{대기순번}': String(get('대기순번')),
       '#{수강료}': Number(get('수강료')).toLocaleString('ko-KR') + '원',
       '#{준비물}': c.prep,
-      '#{이메일}': String(get('이메일'))
+      '#{이메일}': String(get('이메일')),
+      '#{설문주소}': SURVEY_URL + '?c=' + t.code
     };
     var rep = Object.keys(vars).map(function (key) { return { Key: key, Value: vars[key] }; });
     dest.push({ Name: String(get('성명')), Phone: phone, Replace_Datas: rep, Replace_Fail_Datas: rep });
@@ -978,67 +979,56 @@ function sendMissingReceipts() {
 
 /* ───────────── 만족도 설문 ───────────── */
 var SURVEY_URL = 'https://webmaster689.github.io/2027-leader-special-edu/survey.html';
+var SV_SHEET = '만족도_응답';
 var SV_DEMO = ['성별', '연령', '근무분야', '경력기간', '직급', '기관종류', '교육 전 AI 활용 수준'];
 var SV_OPS = ['운영_신청 및 사전 안내', '운영_장소 및 환경', '운영_시간 및 일정', '운영_내용 및 주제', '운영_운영 및 진행', '운영_전반적 만족도'];
 var SV_ITEMS = ['전반 만족', '지식·기술 습득', '난이도 적절', '교육자료 도움', '교육목적 달성', '실무 도움', '전달능력', '전문성', '의사소통'];
 var SV_OPEN = ['가장 유익했던 내용', '아쉬웠던 점·개선사항', '현장에 적용하고 싶은 것', '희망 교육 주제'];
-var SV_ALL = '만족도_전체';
-function svSheetName_(c) { return '만족도_' + c.sheet.split('_').slice(0, 2).join('_'); }
-function svHeaders_(c) {
-  var h = ['제출일시', '응답ID'].concat(SV_DEMO, SV_OPS);
-  c.tutors.forEach(function (t) { SV_ITEMS.forEach(function (it) { h.push(t + '_' + it); }); });
+/** 모든 과정 응답을 한 시트에: 과정 열로 구분, 강사별 문항은 그 과정 강사 열에만 값이 들어감 */
+function svHeaders_() {
+  var h = ['제출일시', '응답ID', '과정'].concat(SV_DEMO, SV_OPS);
+  COURSES.forEach(function (c) { c.tutors.forEach(function (t) { SV_ITEMS.forEach(function (it) { h.push(t + '_' + it); }); }); });
   return h.concat(SV_OPEN);
 }
-function svAllHeaders_() {
-  return ['제출일시', '응답ID'].concat(SV_DEMO, SV_OPS, COURSES.map(function (c) { return c.sheet.split('_')[1] + ' 수강'; }), SV_OPEN);
-}
 function setupSurveySheets_(ss) {
-  var mk = function (name, h) {
-    var sh = ss.getSheetByName(name) || ss.insertSheet(name);
-    if (sh.getMaxColumns() < h.length) sh.insertColumnsAfter(sh.getMaxColumns(), h.length - sh.getMaxColumns());
-    sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#16395f').setFontColor('#FFFFFF').setWrap(true);
-    sh.setFrozenRows(1);
-    sh.getRange('A:A').setNumberFormat('yyyy-mm-dd hh:mm');
-    sh.getRange(1, 1).setNote('척도 문항은 숫자로 저장됩니다: 1=매우 불만족(전혀 그렇지 않다) … 5=매우 만족(매우 그렇다)');
-  };
-  mk(SV_ALL, svAllHeaders_());
-  COURSES.forEach(function (c) { mk(svSheetName_(c), svHeaders_(c)); });
+  var h = svHeaders_();
+  var sh = ss.getSheetByName(SV_SHEET) || ss.insertSheet(SV_SHEET);
+  if (sh.getMaxColumns() < h.length) sh.insertColumnsAfter(sh.getMaxColumns(), h.length - sh.getMaxColumns());
+  sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#16395f').setFontColor('#FFFFFF').setWrap(true);
+  sh.setFrozenRows(1);
+  sh.setFrozenColumns(3);
+  sh.getRange('A:A').setNumberFormat('yyyy-mm-dd hh:mm');
+  sh.getRange(1, 1).setNote('척도 문항은 숫자로 저장됩니다: 1=매우 불만족(전혀 그렇지 않다) … 5=매우 만족(매우 그렇다)');
 }
-/** 웹 설문 제출 → 만족도_전체 1행 + 수강한 과정 시트마다 1행 */
+/** 웹 설문 제출 → 만족도_응답 시트에 1행 */
 function saveSurvey_(ss, d) {
-  var demo = d.demo || [], ops = d.ops || [], open = d.open || [], att = d.attend || {}, rt = d.ratings || {};
-  if (demo.length !== SV_DEMO.length || demo.some(function (v) { return !v; })) return { ok: false, error: 'Ⅰ. 기본 문항을 모두 선택해 주세요.' };
-  if (ops.length !== SV_OPS.length || ops.some(function (v) { return !(v >= 1 && v <= 5); })) return { ok: false, error: 'Ⅱ. 운영 만족도를 모두 선택해 주세요.' };
+  var c = courseByCode_(d.course);
+  if (!c) return { ok: false, error: '수강하신 과정을 선택해 주세요.' };
+  var demo = d.demo || [], ops = d.ops || [], open = d.open || [], rt = d.ratings || [];
+  if (demo.length !== SV_DEMO.length || demo.some(function (v) { return !v; })) return { ok: false, error: '응답자 정보를 모두 선택해 주세요.' };
+  if (ops.length !== SV_OPS.length || ops.some(function (v) { return !(v >= 1 && v <= 5); })) return { ok: false, error: '교육 운영 만족도를 모두 선택해 주세요.' };
+  var bad = c.tutors.some(function (t, ti) {
+    var a = rt[ti] || [];
+    return a.length !== SV_ITEMS.length || a.some(function (v) { return !(v >= 1 && v <= 5); });
+  });
+  if (bad) return { ok: false, error: '강사·강의 만족도를 모두 선택해 주세요.' };
+  if (!ss.getSheetByName(SV_SHEET)) setupSurveySheets_(ss);
   var now = new Date();
   var id = Utilities.formatDate(now, 'Asia/Seoul', 'MMdd-HHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
-  var openV = SV_OPEN.map(function (x, i) { return String(open[i] || '').slice(0, 1000); });
-  var base = [now, id].concat(demo.map(String), ops.map(Number));
-  var put = function (sh, row) {
-    var r = lastDataRow_(sh) + 1;
-    if (r > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 50);
-    sh.getRange(r, 1, 1, row.length).setValues([row]);
-  };
-  if (!ss.getSheetByName(SV_ALL)) setupSurveySheets_(ss);
-  var written = [], bad = '';
-  COURSES.forEach(function (c) {
-    if (att[c.code] !== true) return;
-    var vals = [];
-    var ok = c.tutors.every(function (t, ti) {
-      var a = (rt[c.code] || [])[ti] || [];
-      if (a.length !== SV_ITEMS.length || a.some(function (v) { return !(v >= 1 && v <= 5); })) return false;
-      vals = vals.concat(a.map(Number));
-      return true;
+  var row = [now, id, c.label].concat(demo.map(String), ops.map(Number));
+  COURSES.forEach(function (cc) {
+    cc.tutors.forEach(function (t, ti) {
+      SV_ITEMS.forEach(function (it, ii) { row.push(cc.code === c.code ? Number(rt[ti][ii]) : ''); });
     });
-    if (!ok) { bad = bad || c.label + ' 강사 만족도를 모두 선택해 주세요.'; return; }
-    written.push({ sh: ss.getSheetByName(svSheetName_(c)), row: base.concat(vals, openV) });
   });
-  if (bad) return { ok: false, error: bad };
-  put(ss.getSheetByName(SV_ALL), base.concat(COURSES.map(function (c) { return att[c.code] === true ? '예' : '아니오'; }), openV));
-  written.forEach(function (w) { put(w.sh, w.row); });
+  row = row.concat(SV_OPEN.map(function (x, i) { return String(open[i] || '').slice(0, 1000); }));
+  var sh = ss.getSheetByName(SV_SHEET), r = lastDataRow_(sh) + 1;
+  if (r > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 50);
+  sh.getRange(r, 1, 1, row.length).setValues([row]);
   return { ok: true, id: id };
 }
 
-/** 교육일 18:00 예약(시간 트리거) 설치 — 이미 지난 날짜는 건너뜀 */
+/** 교육일 17:00 예약(시간 트리거) 설치 — 이미 지난 날짜는 건너뜀 */
 function installSurveySchedule() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (/^sendSurvey(Auto)?D\d$/.test(t.getHandlerFunction())) ScriptApp.deleteTrigger(t);
@@ -1065,13 +1055,13 @@ function showSurveySchedule() {
 function sendSurvey_(code, silent) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var c = courseByCode_(code), sh = ss.getSheetByName(c.sheet), last = lastDataRow_(sh), targets = [];
-  if (last >= 2) sh.getRange(2, 3, last - 1, 1).getValues().forEach(function (r, i) {
-    if (String(r[0]).trim() === '확정') targets.push({ sheet: sh, row: i + 2, code: code });
-  });
   if (!readAlimCfg_().codes.survey) {
     if (!silent) SpreadsheetApp.getUi().alert('설정 B29에 만족도조사 템플릿 코드가 없습니다.');
     return 0;
   }
+  if (last >= 2) sh.getRange(2, 3, last - 1, 1).getValues().forEach(function (r, i) {
+    if (String(r[0]).trim() === '확정') targets.push({ sheet: sh, row: i + 2, code: code });
+  });
   var n = notifyRows_('survey', targets);
   if (!silent) SpreadsheetApp.getUi().alert(c.label + ' 확정자 ' + n + '명에게 만족도조사 알림톡을 보냈습니다. (이미 받은 사람 제외)');
   return n;
