@@ -511,7 +511,8 @@ function notifyRows_(kind, targets) {
       '#{수강료}': Number(get('수강료')).toLocaleString('ko-KR') + '원',
       '#{준비물}': c.prep,
       '#{이메일}': String(get('이메일')),
-      '#{설문주소}': SURVEY_URL + '?c=' + t.code
+      '#{설문주소}': SURVEY_URL + '?c=' + t.code,
+      '#{과정코드}': t.code
     };
     var rep = Object.keys(vars).map(function (key) { return { Key: key, Value: vars[key] }; });
     dest.push({ Name: String(get('성명')), Phone: phone, Replace_Datas: rep, Replace_Fail_Datas: rep });
