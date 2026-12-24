@@ -43,7 +43,7 @@ var EXTRA_HEADERS = {
   D2: ['ChatGPT 유료 구독', '구글 계정 보유', '노트북·충전기 지참 확인'],
   D3: ['노트북·충전기 지참 확인']
 };
-var TAIL_HEADERS = ['개인정보 동의', '입금자 기관명', '입금확인', '수료', '비고', '알림톡_신청', '알림톡_입금', '알림톡_수료', '알림톡_대기',
+var TAIL_HEADERS = ['개인정보 동의', '영수증 기관명 희망 시 체크', '입금확인', '수료', '비고', '알림톡_신청', '알림톡_입금', '알림톡_수료', '알림톡_대기',
   '발급번호', '수료증', '수료증 메일', '영수증', '영수증 메일', '알림톡_설문'];
 /** 사전 질문(과정별 최대 5문항) — 웹 신청서의 질문과 순서가 같아야 함 */
 var SURVEY_HEADERS = {
@@ -154,11 +154,11 @@ function setup() {
     sh.setColumnWidth(2, 150);
     sh.setColumnWidth(9, 180);
     var rule = SpreadsheetApp.newDataValidation().requireCheckbox().build();
-    [colOf_(c.code, '입금자 기관명'), colOf_(c.code, '입금확인'), colOf_(c.code, '수료')].forEach(function (col) {
+    [colOf_(c.code, '영수증 기관명 희망 시 체크'), colOf_(c.code, '입금확인'), colOf_(c.code, '수료')].forEach(function (col) {
       sh.getRange(2, col, sh.getMaxRows() - 1, 1).setDataValidation(rule);
       sh.getRange(1, col).setBackground('#16B97A');
     });
-    sh.getRange(1, colOf_(c.code, '입금자 기관명')).setNote('기관 이름으로 입금한 경우 입금확인보다 먼저 체크하세요. 영수증 입금자가 소속기관명으로 나갑니다.\n(영수증을 보낸 뒤 체크/해제하면 영수증을 다시 만들어 다시 보냅니다)');
+    sh.getRange(1, colOf_(c.code, '영수증 기관명 희망 시 체크')).setNote('영수증을 기관명으로 받기 원하는 경우에만 입금확인보다 먼저 체크하세요. 체크하면 영수증 입금자가 소속기관명으로, 비워 두면 신청자 이름으로 나갑니다.\n(영수증을 보낸 뒤 체크/해제하면 영수증을 다시 만들어 다시 보냅니다)');
   });
   var st = ss.getSheetByName(SETTINGS) || ss.insertSheet(SETTINGS);
   // 기존 설정값(정원·접수기간·발송 스위치)은 유지
@@ -371,7 +371,7 @@ function doPost(e) {
       if (c.code === 'D3') row = row.concat(['예']);
       // 꼬리 열은 TAIL_HEADERS 개수에 맞춰 채움 (개인정보 동의, 입금확인, 수료, 나머지는 빈칸)
       TAIL_HEADERS.forEach(function (hname) {
-        row.push(hname === '개인정보 동의' ? '동의' : (hname === '입금확인' || hname === '수료' || hname === '입금자 기관명') ? false : '');
+        row.push(hname === '개인정보 동의' ? '동의' : (hname === '입금확인' || hname === '수료' || hname === '영수증 기관명 희망 시 체크') ? false : '');
       });
       var sv = (d.survey && d.survey[c.code]) || {};
       for (var qi = 1; qi <= SURVEY_HEADERS[c.code].length; qi++) row.push(String(sv['q' + qi] || '').slice(0, 300));
@@ -432,7 +432,7 @@ function onSheetEdit(e) {
     notifyRows_('apply', promoted);
   }
   // 입금자 기관명 체크/해제: 이미 영수증을 만든 행이면 지우고 다시 만들어 다시 보냄
-  var colOrg = colOf_(c.code, '입금자 기관명');
+  var colOrg = colOf_(c.code, '영수증 기관명 희망 시 체크');
   if (colOrg >= c0 && colOrg <= c0 + nc - 1) {
     var redo = [];
     var colR = colOf_(c.code, '영수증'), colRM = colOf_(c.code, '영수증 메일');
@@ -924,7 +924,7 @@ function makeReceipts_(targets, mail) {
         var copy = tmpl.makeCopy('tmp_rcpt_' + name, DriveApp.getRootFolder());
         var deck = SlidesApp.openById(copy.getId());
         var rep = {
-          '{{입금자}}': get('입금자 기관명') === true && org ? org : name,
+          '{{입금자}}': get('영수증 기관명 희망 시 체크') === true && org ? org : name,
           '{{금액}}': '₩' + String(fee).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원(금' + korAmount_(fee) + '원정)',
           '{{내역}}': c.rcptItem,
           '{{영수일}}': Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy. M. d.')
