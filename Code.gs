@@ -43,7 +43,7 @@ var EXTRA_HEADERS = {
   D2: ['ChatGPT 유료 구독', '구글 계정 보유', '노트북·충전기 지참 확인'],
   D3: ['노트북·충전기 지참 확인']
 };
-var TAIL_HEADERS = ['개인정보 동의', '영수증 기관명 발급 희망 시 체크', '입금확인', '수료', '수강료환불', '비고', '알림톡_신청', '알림톡_입금', '알림톡_수료', '알림톡_대기',
+var TAIL_HEADERS = ['개인정보 동의', '영수증 기관명 발급 희망 시 체크', '입금확인', '수료', '수강료환불', '당일불참', '비고', '알림톡_신청', '알림톡_입금', '알림톡_수료', '알림톡_대기',
   '발급번호', '수료증', '수료증 메일', '영수증', '영수증 메일', '알림톡_설문', '알림톡_환불'];
 /** 사전 질문(과정별 최대 5문항) — 웹 신청서의 질문과 순서가 같아야 함 */
 var SURVEY_HEADERS = {
@@ -155,11 +155,12 @@ function setup() {
     sh.setColumnWidth(2, 150);
     sh.setColumnWidth(9, 180);
     var rule = SpreadsheetApp.newDataValidation().requireCheckbox().build();
-    [colOf_(c.code, '영수증 기관명 발급 희망 시 체크'), colOf_(c.code, '입금확인'), colOf_(c.code, '수료'), colOf_(c.code, '수강료환불')].forEach(function (col) {
+    [colOf_(c.code, '영수증 기관명 발급 희망 시 체크'), colOf_(c.code, '입금확인'), colOf_(c.code, '수료'), colOf_(c.code, '수강료환불'), colOf_(c.code, '당일불참')].forEach(function (col) {
       sh.getRange(2, col, sh.getMaxRows() - 1, 1).setDataValidation(rule);
       sh.getRange(1, col).setBackground('#16B97A');
     });
     sh.getRange(1, colOf_(c.code, '영수증 기관명 발급 희망 시 체크')).setNote('영수증을 기관명으로 받기 원하는 경우에만 입금확인보다 먼저 체크하세요. 체크하면 영수증 입금자가 소속기관명으로, 비워 두면 신청자 이름으로 나갑니다.\n(영수증을 보낸 뒤 체크/해제하면 영수증을 다시 만들어 다시 보냅니다)');
+    sh.getRange(1, colOf_(c.code, '당일불참')).setNote('교육 당일 오지 않은 사람만 체크하세요.\n체크하면 17:00 만족도조사 알림톡에서 빠집니다.\n상태(확정)·환불·대기자에는 아무 변화가 없습니다. (당일 불참은 환불 불가)');
   });
   var st = ss.getSheetByName(SETTINGS) || ss.insertSheet(SETTINGS);
   // 기존 설정값(정원·접수기간·발송 스위치)은 유지
@@ -227,7 +228,7 @@ function setup() {
     ['만족도 설문 주소', SURVEY_URL]
   ]);
   st.getRange('A29:A30').setFontWeight('bold');
-  st.getRange('A31').setValue('※ 각 교육일 17:00에 그 과정 확정자에게 만족도조사 알림톡이 자동 발송됩니다. (메뉴 [만족도] > 예약 발송 설정)');
+  st.getRange('A31').setValue('※ 각 교육일 17:00에 그 과정 확정자에게 만족도조사 알림톡이 자동 발송됩니다. "당일불참" 체크자는 제외. (메뉴 [만족도] > 예약 발송 설정)');
   st.getRange(32, 1, 1, 2).setValues([['환불안내 템플릿 코드', (keep && keep.refundCode) || '']]);
   st.getRange('A32').setFontWeight('bold');
   setupSurveySheets_(ss);
@@ -375,7 +376,7 @@ function doPost(e) {
       if (c.code === 'D3') row = row.concat(['예']);
       // 꼬리 열은 TAIL_HEADERS 개수에 맞춰 채움 (개인정보 동의, 입금확인, 수료, 나머지는 빈칸)
       TAIL_HEADERS.forEach(function (hname) {
-        row.push(hname === '개인정보 동의' ? '동의' : (hname === '입금확인' || hname === '수료' || hname === '수강료환불' || hname === '영수증 기관명 발급 희망 시 체크') ? false : '');
+        row.push(hname === '개인정보 동의' ? '동의' : (hname === '입금확인' || hname === '수료' || hname === '수강료환불' || hname === '당일불참' || hname === '영수증 기관명 발급 희망 시 체크') ? false : '');
       });
       var sv = (d.survey && d.survey[c.code]) || {};
       for (var qi = 1; qi <= SURVEY_HEADERS[c.code].length; qi++) row.push(String(sv['q' + qi] || '').slice(0, 300));
@@ -1091,11 +1092,15 @@ function sendSurvey_(code, silent) {
     if (!silent) SpreadsheetApp.getUi().alert('설정 B29에 만족도조사 템플릿 코드가 없습니다.');
     return 0;
   }
-  if (last >= 2) sh.getRange(2, 3, last - 1, 1).getValues().forEach(function (r, i) {
-    if (String(r[0]).trim() === '확정') targets.push({ sheet: sh, row: i + 2, code: code });
-  });
+  var colAbs = colOf_(code, '당일불참');
+  if (last >= 2) {
+    var st = sh.getRange(2, 3, last - 1, 1).getValues(), ab = sh.getRange(2, colAbs, last - 1, 1).getValues();
+    st.forEach(function (r, i) {
+      if (String(r[0]).trim() === '확정' && ab[i][0] !== true) targets.push({ sheet: sh, row: i + 2, code: code });
+    });
+  }
   var n = notifyRows_('survey', targets);
-  if (!silent) SpreadsheetApp.getUi().alert(c.label + ' 확정자 ' + n + '명에게 만족도조사 알림톡을 보냈습니다. (이미 받은 사람 제외)');
+  if (!silent) SpreadsheetApp.getUi().alert(c.label + ' 확정자 ' + n + '명에게 만족도조사 알림톡을 보냈습니다. (이미 받은 사람·당일불참 체크자 제외)');
   return n;
 }
 function sendSurveyD1() { sendSurvey_('D1'); }
