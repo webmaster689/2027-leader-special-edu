@@ -1001,32 +1001,41 @@ function setupSurveySheets_(ss) {
   sh.getRange('A:A').setNumberFormat('yyyy-mm-dd hh:mm');
   sh.getRange(1, 1).setNote('척도 문항은 숫자로 저장됩니다: 1=매우 불만족(전혀 그렇지 않다) … 5=매우 만족(매우 그렇다)');
 }
-/** 웹 설문 제출 → 만족도_응답 시트에 1행 */
+/** 웹 설문 제출 → 만족도_응답 시트에 수강 과정마다 1행 (같은 사람의 응답은 응답ID가 같음) */
 function saveSurvey_(ss, d) {
-  var c = courseByCode_(d.course);
-  if (!c) return { ok: false, error: '수강하신 과정을 선택해 주세요.' };
-  var demo = d.demo || [], ops = d.ops || [], open = d.open || [], rt = d.ratings || [];
+  var codes = d.courses || (d.course ? [d.course] : []);
+  var list = COURSES.filter(function (c) { return codes.indexOf(c.code) >= 0; });
+  if (!list.length) return { ok: false, error: '수강하신 과정을 선택해 주세요.' };
+  var demo = d.demo || [], ops = d.ops || [], open = d.open || [];
+  var rts = d.ratings || {};
+  if (Array.isArray(rts)) { var tmp = {}; tmp[list[0].code] = rts; rts = tmp; }   // 이전 형식 호환
   if (demo.length !== SV_DEMO.length || demo.some(function (v) { return !v; })) return { ok: false, error: '응답자 정보를 모두 선택해 주세요.' };
   if (ops.length !== SV_OPS.length || ops.some(function (v) { return !(v >= 1 && v <= 5); })) return { ok: false, error: '교육 운영 만족도를 모두 선택해 주세요.' };
-  var bad = c.tutors.some(function (t, ti) {
-    var a = rt[ti] || [];
-    return a.length !== SV_ITEMS.length || a.some(function (v) { return !(v >= 1 && v <= 5); });
+  var bad = list.some(function (c) {
+    var rt = rts[c.code] || [];
+    return c.tutors.some(function (t, ti) {
+      var a = rt[ti] || [];
+      return a.length !== SV_ITEMS.length || a.some(function (v) { return !(v >= 1 && v <= 5); });
+    });
   });
   if (bad) return { ok: false, error: '강사·강의 만족도를 모두 선택해 주세요.' };
   if (!ss.getSheetByName(SV_SHEET)) setupSurveySheets_(ss);
   var now = new Date();
   var id = Utilities.formatDate(now, 'Asia/Seoul', 'MMdd-HHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
-  var row = [now, id, c.label].concat(demo.map(String), ops.map(Number));
-  COURSES.forEach(function (cc) {
-    cc.tutors.forEach(function (t, ti) {
-      SV_ITEMS.forEach(function (it, ii) { row.push(cc.code === c.code ? Number(rt[ti][ii]) : ''); });
+  var openV = SV_OPEN.map(function (x, i) { return String(open[i] || '').slice(0, 1000); });
+  var rows = list.map(function (c) {
+    var row = [now, id, c.label].concat(demo.map(String), ops.map(Number));
+    COURSES.forEach(function (cc) {
+      cc.tutors.forEach(function (t, ti) {
+        SV_ITEMS.forEach(function (it, ii) { row.push(cc.code === c.code ? Number(rts[c.code][ti][ii]) : ''); });
+      });
     });
+    return row.concat(openV);
   });
-  row = row.concat(SV_OPEN.map(function (x, i) { return String(open[i] || '').slice(0, 1000); }));
   var sh = ss.getSheetByName(SV_SHEET), r = lastDataRow_(sh) + 1;
-  if (r > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 50);
-  sh.getRange(r, 1, 1, row.length).setValues([row]);
-  return { ok: true, id: id };
+  if (r + rows.length - 1 > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 50);
+  sh.getRange(r, 1, rows.length, rows[0].length).setValues(rows);
+  return { ok: true, id: id, rows: rows.length };
 }
 
 /** 교육일 17:00 예약(시간 트리거) 설치 — 이미 지난 날짜는 건너뜀 */

@@ -61,7 +61,16 @@ textarea:focus{outline:none;border-color:var(--green)}
 .done .ok{width:64px;height:64px;border-radius:50%;background:var(--green);margin:0 auto 14px;display:grid;place-items:center}
 .done .ok::after{content:"";width:16px;height:28px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg) translate(-2px,-3px)}
 .pick{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px;margin-top:10px;cursor:pointer}
-.pick:hover{border-color:var(--green)}
+.pick:hover{border-color:#b9c7d6}
+.pick{position:relative;padding-right:52px}
+.pick .ck{position:absolute;right:14px;top:14px;width:28px;height:28px;border-radius:8px;border:2px solid #c3ccd6;display:grid;place-items:center}
+.pick.sel{border-color:var(--green);background:#FAFEFC}
+.pick.sel .ck{background:var(--green);border-color:var(--green)}
+.pick.sel .ck::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.startbtn{margin-top:14px}
+.mine .cbox+.cbox{margin-top:12px;padding-top:12px;border-top:1px dashed #bfe8d5}
+.coursehead{background:var(--navy);color:#fff;border-radius:10px;padding:9px 12px;font-weight:800;font-size:14.5px;margin:18px 0 4px}
+.coursehead:first-child{margin-top:4px}
 .cbox .d{font-weight:800;color:var(--navy);font-size:15px}
 .cbox .tt{font-weight:800;font-size:17px;margin:2px 0 8px;line-height:1.35}
 .faces{display:flex;gap:12px;flex-wrap:wrap}
@@ -83,20 +92,22 @@ footer{color:var(--sub);font-size:12.5px;text-align:center;padding:16px 0 40px}
   <h1>RE:WORK : 사회복지,<br>이제는 다르게 일하다</h1>
   <div class="svtag">교육 만족도 조사</div>
   <p>교육에 함께해 주셔서 감사합니다. 본 설문은 <b>무기명</b>으로 진행되며, 응답은 향후 교육과정 개선을 위한 기초자료로만 활용됩니다.</p>
-  <div class="chips"><span>약 3분</span><span>무기명</span><span>수강한 강의만 응답</span></div>
+  <div class="chips"><span>약 3분</span><span>무기명</span><span>여러 과정 한 번에 응답 가능</span></div>
 </div></header>
 
 <main class="wrap" id="app">
   <section class="card" id="choose" hidden>
-    <div class="sec">시작하기</div><h2>수강하신 과정을 선택해 주세요</h2>
-    <p class="hint">들으신 강의의 만족도만 응답하시면 됩니다.</p>
+    <div class="sec">시작하기</div><h2>수강하신 과정을 모두 선택해 주세요</h2>
+    <p class="hint">여러 과정을 들으셨다면 함께 선택해 한 번에 응답하실 수 있어요. 선택한 강의만 평가합니다.</p>
     <div id="pickList"></div>
+    <p class="err" id="perr"></p>
+    <button class="submit startbtn" id="startBtn" type="button">선택한 과정으로 설문 시작</button>
   </section>
 
   <div id="form" hidden>
     <div class="progress"><div class="bar"><i id="pbar"></i></div><small id="ptext">0%</small></div>
 
-    <section class="card"><div class="mine cbox" id="mine"></div></section>
+    <section class="card"><div class="mine" id="mine"></div></section>
 
     <section class="card" id="sec1">
       <div class="sec">PART 1</div><h2>응답자 정보</h2>
@@ -155,8 +166,9 @@ const COURSES = [
 const OPEN = ['1. 이번 교육에서 가장 유익했던 내용은 무엇입니까?','2. 이번 교육에서 아쉬웠던 점이나 개선이 필요한 사항은 무엇입니까?',
   '3. 이번 교육을 통해 배운 내용 중 실제 현장에 적용해 보고 싶은 것은 무엇입니까?','4. 향후 역량강화교육에서 다루었으면 하는 교육 주제 또는 내용이 있다면 자유롭게 작성해 주십시오.'];
 
-let course = null;
-const st = { demo: Array(DEMO.length).fill(''), ops: Array(OPS.length).fill(0), ratings: [] };
+let chosen = [];   // 선택한 과정들
+const picked = new Set();
+const st = { demo: Array(DEMO.length).fill(''), ops: Array(OPS.length).fill(0), ratings: {} };
 const $ = s => document.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = s => String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -178,17 +190,21 @@ function showChooser() {
   $('#form').hidden = true; $('#choose').hidden = false;
   const list = $('#pickList'); list.innerHTML = '';
   COURSES.forEach(c => {
-    const b = el('button', 'pick cbox', courseHTML(c)); b.type = 'button';
-    b.onclick = () => start(c.code);
+    const b = el('button', 'pick cbox' + (picked.has(c.code) ? ' sel' : ''), '<span class="ck"></span>' + courseHTML(c)); b.type = 'button';
+    b.onclick = () => { picked.has(c.code) ? picked.delete(c.code) : picked.add(c.code); b.classList.toggle('sel'); $('#perr').textContent = ''; };
     list.appendChild(b);
   });
 }
-function start(code) {
-  course = COURSES.find(c => c.code === code);
-  st.ratings = course.tutors.map(() => Array(ITEMS.length).fill(0));
+$('#startBtn').onclick = () => {
+  if (!picked.size) { $('#perr').textContent = '수강하신 과정을 하나 이상 선택해 주세요.'; return; }
+  start();
+};
+function start() {
+  chosen = COURSES.filter(c => picked.has(c.code));
+  chosen.forEach(c => { if (!st.ratings[c.code]) st.ratings[c.code] = c.tutors.map(() => Array(ITEMS.length).fill(0)); });
   $('#choose').hidden = true; $('#form').hidden = false;
-  $('#mine').innerHTML = '<div class="lab">내가 수강한 과정</div>' + courseHTML(course);
-  const ch = el('button', 'change', '다른 과정을 수강하셨나요? 과정 바꾸기'); ch.type = 'button';
+  $('#mine').innerHTML = '<div class="lab">내가 수강한 과정 ' + chosen.length + '개</div>' + chosen.map(c => '<div class="cbox">' + courseHTML(c) + '</div>').join('');
+  const ch = el('button', 'change', '과정을 잘못 고르셨나요? 과정 다시 선택'); ch.type = 'button';
   ch.onclick = () => { showChooser(); window.scrollTo(0, 0); };
   $('#mine').appendChild(ch);
   render(); window.scrollTo(0, 0);
@@ -209,16 +225,19 @@ function render() {
     ops.appendChild(q);
   });
   const tw = $('#tutors'); tw.innerHTML = '';
-  course.tutors.forEach((tu, ti) => {
-    const w = el('div', 'tutor');
-    w.appendChild(el('div', 'face', '<img src="' + tu[2] + '" alt="' + esc(tu[0]) + ' 강사"><div><b>' + (course.tutors.length > 1 ? (ti ? '나-2. ' : '나-1. ') : '') + esc(tu[0]) + ' 강사님</b><small>' + esc(tu[1]) + '</small></div>'));
-    ITEMS.forEach((it, ii) => {
-      const iq = el('div', 'q'); iq.id = 'r' + ti + '_' + ii;
-      iq.appendChild(el('div', 't', esc(it) + '<em>*</em>'));
-      iq.appendChild(optRow(ITEM_SCALE, st.ratings[ti][ii], v => st.ratings[ti][ii] = v, true));
-      w.appendChild(iq);
+  chosen.forEach(c => {
+    if (chosen.length > 1) tw.appendChild(el('div', 'coursehead', esc(c.d) + ' 「' + esc(c.title) + '」'));
+    c.tutors.forEach((tu, ti) => {
+      const w = el('div', 'tutor');
+      w.appendChild(el('div', 'face', '<img src="' + tu[2] + '" alt="' + esc(tu[0]) + ' 강사"><div><b>' + esc(tu[0]) + ' 강사님</b><small>' + esc(tu[1]) + '</small></div>'));
+      ITEMS.forEach((it, ii) => {
+        const iq = el('div', 'q'); iq.id = 'r' + c.code + ti + '_' + ii;
+        iq.appendChild(el('div', 't', esc(it) + '<em>*</em>'));
+        iq.appendChild(optRow(ITEM_SCALE, st.ratings[c.code][ti][ii], v => st.ratings[c.code][ti][ii] = v, true));
+        w.appendChild(iq);
+      });
+      tw.appendChild(w);
     });
-    tw.appendChild(w);
   });
   const open = $('#open'); open.innerHTML = '';
   OPEN.forEach((t, i) => {
@@ -233,19 +252,19 @@ function required() {
   const list = [];
   st.demo.forEach((v, i) => list.push(['demo' + i, !!v]));
   st.ops.forEach((v, i) => list.push(['ops' + i, v > 0]));
-  st.ratings.forEach((arr, ti) => arr.forEach((v, ii) => list.push(['r' + ti + '_' + ii, v > 0])));
+  chosen.forEach(c => st.ratings[c.code].forEach((arr, ti) => arr.forEach((v, ii) => list.push(['r' + c.code + ti + '_' + ii, v > 0]))));
   return list;
 }
 function progress() {
   const r = required(); const done = r.filter(x => x[1]).length;
   $('#pbar').style.width = Math.round(done / r.length * 100) + '%'; $('#ptext').textContent = '필수 문항 ' + done + ' / ' + r.length;
 }
-// 알림톡 링크(?c=D1) 또는 오늘(한국 시간)이 교육일이면 그 과정으로 바로 시작, 아니면 과정 선택부터
+// 첫 화면은 항상 과정 선택(여러 개 가능). 알림톡 링크(?c=D1)나 오늘(한국 시간) 교육일 과정은 미리 체크
 (function init() {
   const p = new URLSearchParams(location.search).get('c');
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-  const c = COURSES.find(x => x.code === p) || COURSES.find(x => x.date === today);
-  if (c) start(c.code); else showChooser();
+  COURSES.forEach(c => { if (c.code === p || c.date === today) picked.add(c.code); });
+  showChooser();
 })();
 
 $('#submit').onclick = async () => {
@@ -257,7 +276,8 @@ $('#submit').onclick = async () => {
     document.getElementById(miss[0][0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
-  const payload = { action: 'survey', course: course.code, demo: st.demo, ops: st.ops, ratings: st.ratings,
+  const payload = { action: 'survey', courses: chosen.map(c => c.code), demo: st.demo, ops: st.ops,
+    ratings: Object.fromEntries(chosen.map(c => [c.code, st.ratings[c.code]])),
     open: OPEN.map((_, i) => document.getElementById('open' + i).value.trim()) };
   const btn = $('#submit'); btn.disabled = true; btn.textContent = '제출 중…'; $('#err').textContent = '';
   try {
